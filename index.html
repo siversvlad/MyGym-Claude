@@ -213,6 +213,18 @@ header .tag{display:none}
 .steps{margin:10px 0;padding-left:20px;line-height:1.5;font-size:14px}.steps li{margin-bottom:7px}
 .tap-ex .ava.img{background:#fff;overflow:hidden;padding:0}.tap-ex .ava.img img{width:100%;height:100%;object-fit:cover}
 .food-result small{line-height:1.35}
+
+.mg-dialog-panel.voice{max-height:88vh;overflow:auto}
+.voice textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:12px;border:1px solid var(--line,#ddd);font:inherit;resize:vertical}
+#voiceMic.rec{background:#d33;animation:vpulse 1.2s infinite}
+@keyframes vpulse{50%{opacity:.65}}
+.vrow{border:1px solid var(--line,#e3e3e8);border-radius:12px;padding:8px;margin:6px 0}
+.vrow.skip{opacity:.35}.vrow.bad{border-color:#d33}
+.vtop{display:flex;gap:6px;align-items:center}.vtop select{flex:1;min-width:0}
+.vx{border:0;background:none;font-size:18px;padding:4px 8px}
+.vmid{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.vmid input{width:78px}.vmid select{max-width:110px}.vk{margin-left:auto;font-weight:600}
+.vtotal{margin:8px 0;font-size:14px}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -1163,7 +1175,7 @@ function foodUseTemplate(k,m){const t=fd().templates?.[k];if(!t)return;foodDay()
 async function foodDeleteTemplate(k){const t=fd().templates?.[k];if(!t)return;if(!await dialog({title:mgText('Удалить шаблон?','Delete template?','¿Eliminar plantilla?','删除模板？'),html:`<p>${esc(t.name)}</p>`,ok:mgText('Удалить','Delete','Eliminar','删除'),cancel:cancelLabel(),danger:true}))return;fd().templates.splice(k,1);save();renderFood()}
 function foodShortcuts(m,hasEntries){
  quickList=quickItems();const templates=fd().templates||[],y=yesterdayItems(m);
- return `<div class="actions" style="margin:4px 0 8px">${y.length?`<button class="small" onclick="foodCopyYesterday('${m}')">⧉ ${mgText('Как вчера','Copy yesterday','Copiar de ayer','复制昨天')} (${y.length})</button>`:''}${hasEntries?`<button class="small" onclick="foodSaveTemplate('${m}')">☆ ${mgText('В шаблоны','Save template','Guardar plantilla','存为模板')}</button>`:''}</div>
+ return `<div class="actions" style="margin:4px 0 8px"><button class="small primary" onclick="voiceOpen('${m}')">🎤 ${mgText('Надиктовать','Dictate','Dictar','语音')}</button>${y.length?`<button class="small" onclick="foodCopyYesterday('${m}')">⧉ ${mgText('Как вчера','Copy yesterday','Copiar de ayer','复制昨天')} (${y.length})</button>`:''}${hasEntries?`<button class="small" onclick="foodSaveTemplate('${m}')">☆ ${mgText('В шаблоны','Save template','Guardar plantilla','存为模板')}</button>`:''}</div>
  ${templates.length?`<small class="muted">${mgText('Шаблоны','Templates','Plantillas','模板')}</small>${templates.map((t,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodUseTemplate(${k},'${m}')"><span>${esc(t.name)}<small>${nf(t.items.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0))} ${U.kcal()}</small></span><i class="plus">+</i></button><button aria-label="${mgText('Удалить шаблон','Delete template','Eliminar plantilla','删除模板')}" onclick="foodDeleteTemplate(${k})">×</button></div>`).join('')}`:''}
  ${quickList.length?`<div class="seg" style="margin:8px 0 2px">${[['recent',mgText('Недавние','Recent','Recientes','最近')],['frequent',mgText('Частые','Frequent','Frecuentes','常用')]].map(([k,l])=>`<button class="${quickMode===k?'active':''}" onclick="setQuickMode('${k}')">${l}</button>`).join('')}</div>${quickList.map((x,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodQuickAdd(${k},'${m}')"><span>${esc(foodDisplayName(x.name))}<small>${num(x.qty)} ${U.g()} · ${nf(x.values[0]*x.qty/100)} ${U.kcal()}</small></span><i class="plus">+</i></button></div>`).join('')}`:''}`;
 }
@@ -1230,6 +1242,187 @@ function mgBoot(){
   keepAwake(!!state.startedAt);tick();
  });
  mgRefreshAll();
+}
+
+/* ---------- Голосовой ввод еды ---------- */
+const VN={ноль:0,один:1,одна:1,одно:1,одну:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,одиннадцать:11,двенадцать:12,тринадцать:13,четырнадцать:14,пятнадцать:15,шестнадцать:16,семнадцать:17,восемнадцать:18,девятнадцать:19,двадцать:20,тридцать:30,сорок:40,пятьдесят:50,шестьдесят:60,семьдесят:70,восемьдесят:80,девяносто:90,сто:100,двести:200,триста:300,четыреста:400,пятьсот:500,шестьсот:600,семьсот:700,восемьсот:800,девятьсот:900};
+const VPIECE=[['яйц',55],['банан',120],['яблок',180],['груш',170],['апельсин',150],['мандарин',80],['киви',80],['персик',120],['нектарин',120],['слив',30],['помидор',100],['томат',100],['черри',15],['огур',100],['морков',80],['картоф',100],['луковиц',80],['перец',120],['сосис',50],['сарделк',100],['котлет',80],['сырник',50],['блин',50],['оладь',40],['пельмен',12],['вареник',25],['бутерброд',80],['булочк',80],['круассан',70],['пончик',70],['печень',10],['конфет',12],['батончик',50],['авокадо',150],['пицц',110],['финик',10],['чернослив',10],['курага',8],['орех',5],['сушк',10],['хлебц',10],['лаваш',80],['тост',25],['хлеб',30],['сыр',20],['колбас',15],['ветчин',20],['бекон',10],['мороженое',100],['йогурт',125],['мандарин',80],['хурм',150],['гранат',250],['лимон',80],['чеснок',4],['редис',10],['шампиньон',20],['креветк',10],['маслин',4],['оливк',4]];
+const VUNITS=[[/^(г|гр|грам[а-я]*|грамм[а-я]*)$/,1,'w'],[/^(кг|кило[а-я]*|килограмм[а-я]*)$/,1000,'w'],[/^(мл|миллилитр[а-я]*)$/,1,'v'],[/^(л|литр[а-я]*)$/,1000,'v'],[/^стакан[а-я]*/,200,'v'],[/^(чашк|чашеч)[а-я]*/,200,'v'],[/^кружк[а-я]*/,250,'v'],[/^(ложк|ложеч)[а-я]*/,-1,'s'],[/^(тарелк|миск|пиал)[а-я]*/,250,'w'],[/^порци[а-я]*/,200,'w'],[/^горст[а-я]*/,30,'w'],[/^банк[а-я]*/,330,'v'],[/^бутылк[а-я]*/,500,'v'],[/^пакет[а-я]*/,200,'v'],[/^пачк[а-я]*/,200,'w'],[/^плитк[а-я]*/,100,'w'],[/^(ломт|кус|долк|дольк)[а-я]*/,30,'k'],[/^(штук|шт)[а-я]*/,0,'p'],[/^(шарик|шарика|шариков)$/,50,'w']];
+const VSTOP=new Set(['я','мне','на','в','во','за','из','с','со','и','а','по','к','у','около','примерно','порядка','где-то','гдето','еще','ещё','также','вот','там','ну','это','было','были','был','была','ел','ела','съел','съела','съели','выпил','выпила','выпили','поел','поела','покушал','покушала','скушал','скушала','скушали','съедено','выпито','добавь','добавить','вчера','сегодня','сейчас','потом','затем','плюс','чайная','чайных','чайную','столовая','столовых','столовую','десертная','десертную','десертных','около','почти','маленький','маленькая','большой','большая','средний','средняя','небольшой','небольшая','свежий','свежая','обычный','обычная']);
+const VMEAL=[[/^(завтрак|позавтракал|позавтракала)[а-я]*$/,'Завтрак'],[/^(обед|пообедал|пообедала)[а-я]*$/,'Обед'],[/^(ужин|поужинал|поужинала)[а-я]*$/,'Ужин'],[/^(перекус|перекусил|перекусила|ланч|полдник)[а-я]*$/,'Перекус']];
+function vStem(w){return w.length<=3?w:w.length<=5?w.slice(0,-1):w.slice(0,-2)}
+function vNum(t,i){
+ const w=t[i];let m;
+ if(/^\d+([.,]\d+)?$/.test(w))return {v:parseFloat(w.replace(',','.')),n:1};
+ if(/^(полтора|полторы)$/.test(w))return {v:1.5,n:1};
+ if(/^(пол|половина|половину|половины)$/.test(w))return {v:0.5,n:1};
+ if(/^(пара|пару|пары)$/.test(w))return {v:2,n:1};
+ let total=0,cur=0,k=i;
+ while(k<t.length){const x=t[k];if(VN[x]!==undefined)cur+=VN[x];else if(/^тысяч/.test(x)){cur=(cur||1)*1000;total+=cur;cur=0}else break;k++}
+ return k>i?{v:total+cur,n:k-i}:null;
+}
+function vUnit(w){for(const [re,g,k] of VUNITS)if(re.test(w))return {g,k};return null}
+function vNorm(s){
+ return String(s).toLowerCase().replace(/ё/g,'е')
+  .replace(/(\d)\s*(кг|г|гр|мл|л)\b/g,'$1 $2')
+  .replace(/(?<![а-я])пол(стакан|литр|кило|ложк|тарел|банк|чашк|кружк|порци|бутыл|пачк)/g,'пол $1')
+  .replace(/(\d+)\s*[x×х]\s*(?=[а-я])/g,'$1 ')
+  .replace(/[-–—]/g,' ').replace(/[%()"«»!?:]/g,' ');
+}
+function voiceIndex(){
+ return foodCatalogRows().map((o,i)=>{const nm=foodNormalizeName(o.food[0]).replace(/[^а-яa-z0-9 ]/g,' ').split(' ').filter(Boolean);return {o,words:nm,rank:o.builtin&&Number(o.key.slice(1))<FOOD_EXTRA_START?1:0}});
+}
+function voiceMatch(idx,toks){
+ const q=toks.map(vStem);if(!q.length)return [];
+ const res=[];
+ for(const it of idx){
+  let m=0,first=false;
+  q.forEach((s,k)=>{if(it.words.some(w=>w.startsWith(s))){m++;if(k===0)first=true}});
+  if(!m)continue;
+  const extra=Math.max(0,it.words.length-q.length);
+  res.push({it,full:m===q.length,score:m/q.length*100-extra*4+it.rank*12+(first?3:0)+(it.words[0].startsWith(q[0])?10:0)-it.words.join(' ').length*.05});
+ }
+ res.sort((a,b)=>b.score-a.score);
+ return res.slice(0,7).map(r=>({key:r.it.o.key,food:r.it.o.food,score:r.score,full:r.full}));
+}
+function voiceParse(text,defMeal){
+ const idx=voiceIndex(),rows=[];let meal=defMeal;
+ const raw=vNorm(text).replace(/\s+(и|потом|затем|плюс|еще|ещё)\s+/g,',').split(/[,;.\n]+/).map(s=>s.trim()).filter(Boolean);
+ const chunks=[];
+ for(const seg of raw){
+  let t=seg.split(/\s+/).filter(Boolean);
+  let cur=[],hasNum=false,hasWord=false;
+  for(let i=0;i<t.length;i++){
+   const nn=vNum(t,i);
+   if(nn){if(hasNum&&hasWord){chunks.push(cur);cur=[];hasNum=false;hasWord=false}hasNum=true;for(let k=0;k<nn.n;k++)cur.push(t[i+k]);i+=nn.n-1;continue}
+   if(hasNum&&!vUnit(t[i])&&!VSTOP.has(t[i]))hasWord=true;
+   cur.push(t[i]);
+  }
+  if(cur.length)chunks.push(cur);
+ }
+ for(let t of chunks){
+  let spoon=15;if(t.some(w=>/^чайн/.test(w)))spoon=5;else if(t.some(w=>/^десерт/.test(w)))spoon=10;
+  // приём пищи
+  t=t.filter(w=>{for(const [re,mm] of VMEAL)if(re.test(w)){meal=mm;return false}return true});
+  // число + единица
+  let val=null,unit=null,rest=[];
+  for(let i=0;i<t.length;i++){
+   if(val===null){const nn=vNum(t,i);if(nn){val=nn.v;i+=nn.n-1;const u=t[i+1]&&vUnit(t[i+1]);if(u){unit=u;i++}continue}}
+   if(!unit){const u=vUnit(t[i]);if(u&&!(val===null&&u.k==='p')){unit=u;continue}}
+   rest.push(t[i]);
+  }
+  let food=rest.filter(w=>!VSTOP.has(w)&&w.length>1);
+  let extras=[];
+  if(rest.some(w=>w==='с'||w==='со')&&food.length){
+   const all=voiceMatch(idx,food);
+   if(!all.length||!all[0].full||/(^| )без /.test(foodNormalizeName(all[0].food[0]))){
+    const gs=[[]];rest.forEach(w=>{if(w==='с'||w==='со')gs.push([]);else if(!VSTOP.has(w)&&w.length>1)gs[gs.length-1].push(w)});
+    if(gs.length>1&&gs[0].length){food=gs[0];extras=gs.slice(1).filter(g=>g.length)}
+   }
+  }
+  const isWater=food.some(w=>/^вод/.test(w))&&!food.some(w=>/^(кокос|тоник|газиров|сладк)/.test(w));
+  let amount=null,est=false;
+  const pw=()=>{for(const [k,g] of VPIECE)if(food.some(w=>w.startsWith(k)))return g;return null};
+  if(isWater){
+   let ml=val!==null?val*(unit?(unit.k==='s'?spoon:unit.g||1):1):200;
+   if(val!==null&&!unit&&val<10)ml=val*250;
+   if(val===null&&!unit)est=true;
+   if(unit&&unit.k==='p')ml=(val||1)*250;
+   rows.push({water:true,ml:Math.round(ml),meal,src:t.join(' ')});continue;
+  }
+  if(!food.length)continue;
+  const cands=voiceMatch(idx,food);
+  const nameTokens=food.join(' ');
+  if(unit&&unit.k==='s')unit={g:spoon,k:'w'};
+  if(val!==null&&unit){
+   if(unit.k==='p')amount=val*(pw()||100),est=!pw();
+   else if(unit.k==='k')amount=val*(pw()||30);
+   else amount=val*unit.g;
+  }else if(val!==null){
+   if(val>=20)amount=val;else{const p=pw();amount=val*(p||100);est=!p}
+  }else if(unit){
+   if(unit.k==='p'||unit.k==='k'){const p=pw();amount=p||unit.g||100;est=!p}else amount=unit.g;
+  }else{
+   const p=pw();amount=p||(food.some(w=>/^(чай|кофе|сок|молок|кефир|компот|какао|лимонад|напиток|пиво|вино)/.test(w))?200:100);est=true;
+  }
+  rows.push({src:t.join(' '),cands,sel:cands.length?0:-1,grams:Math.round(amount),est,meal});
+  for(const g of extras){const c2=voiceMatch(idx,g);rows.push({src:g.join(' '),cands:c2,sel:c2.length?0:-1,grams:/^(масл|сахар|мед|мёд|джем|варен|соус|майонез|кетчуп|сметан)/.test(g[0])?10:30,est:true,meal})}
+ }
+ return rows;
+}
+let voiceState=null;
+function voiceVals(r){const c=r.sel>=0?r.cands[r.sel]:null;if(!c)return [0,0,0,0,0];const f=c.food,k=r.grams/100;return [num(f[1])*k,num(f[2])*k,num(f[3])*k,num(f[4])*k,num(f[5])*k]}
+function voiceRowsHtml(){
+ const s=voiceState;if(!s.rows.length)return `<p class="muted">${mgText('Скажи, например: «на завтрак два яйца, 200 грамм гречки и стакан молока, выпил 500 мл воды».','Say e.g. “for breakfast two eggs, 200 g buckwheat and a glass of milk, drank 500 ml water”. Parsing works best in Russian.','Di, por ejemplo: «dos huevos y 200 g de trigo sarraceno». El análisis funciona mejor en ruso.','例如：“早餐两个鸡蛋，200克荞麦”。识别在俄语中效果最好。')}</p>`;
+ return s.rows.map((r,i)=>{
+  const mealSel=`<select data-f="meal" data-i="${i}">${FOOD_MEALS.map(m=>`<option value="${m}" ${m===r.meal?'selected':''}>${esc(mealLabel(m))}</option>`).join('')}</select>`;
+  if(r.water)return `<div class="vrow ${r.skip?'skip':''}"><div class="vtop"><b>💧 ${mgText('Вода','Water','Agua','水')}</b><button type="button" data-f="skip" data-i="${i}" class="vx">✕</button></div><div class="vmid"><input data-f="ml" data-i="${i}" type="number" inputmode="decimal" value="${r.ml}"> <span>${U.ml()}</span></div><small class="muted">«${esc(r.src)}»</small></div>`;
+  const opts=r.cands.map((c,k)=>`<option value="${k}" ${k===r.sel?'selected':''}>${esc(foodDisplayName(c.food[0]))} · ${num(c.food[1])} ${U.kcal()}</option>`).join('');
+  return `<div class="vrow ${r.skip?'skip':''} ${r.sel<0?'bad':''}"><div class="vtop">${r.sel<0?`<b>${mgText('Не найдено','Not found','No encontrado','未找到')}: «${esc(r.src)}»</b>`:`<select data-f="food" data-i="${i}">${opts}</select>`}<button type="button" data-f="skip" data-i="${i}" class="vx">✕</button></div>${r.sel<0?'':`<div class="vmid"><input data-f="g" data-i="${i}" type="number" inputmode="decimal" value="${r.grams}"> <span>${U.g()}</span>${mealSel}<span class="vk" id="vk${i}"></span></div><small class="muted">«${esc(r.src)}»${r.est?' · '+mgText('вес примерный — проверь','estimated weight — check','peso estimado','重量为估算'):''}</small>`}</div>`;
+ }).join('');
+}
+function voiceTotals(){
+ const s=voiceState;let t=[0,0,0,0,0],w=0;
+ s.rows.forEach((r,i)=>{if(r.skip)return;if(r.water){w+=r.ml;return}const v=voiceVals(r);v.forEach((x,k)=>t[k]+=x);const el=document.getElementById('vk'+i);if(el)el.textContent=nf(v[0])+' '+U.kcal()});
+ const el=document.getElementById('voiceTotal');
+ if(el)el.innerHTML=`<b>${nf(t[0])}</b> ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(t[1],1)} · ${mgText('Ж','F','G','脂')} ${nf(t[2],1)} · ${mgText('У','C','C','碳')} ${nf(t[3],1)} · ${mgText('Клетч.','Fiber','Fibra','纤维')} ${nf(t[4],1)}${w?` · 💧 ${nf(w)} ${U.ml()}`:''}`;
+}
+function voiceReparse(){
+ const s=voiceState,ta=document.getElementById('voiceText');if(!s||!ta)return;
+ s.rows=voiceParse(ta.value,s.meal);document.getElementById('voiceRows').innerHTML=voiceRowsHtml();voiceTotals();
+}
+function voiceOpen(meal){
+ voiceState={meal,rows:[],rec:null,listening:false};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const back=document.createElement('div');back.className='mg-dialog-backdrop';voiceState.back=back;
+ back.innerHTML=`<div class="mg-dialog-panel voice" role="dialog" aria-modal="true"><h3>🎤 ${mgText('Надиктовать еду','Dictate food','Dictar comida','语音输入')}</h3>
+ ${SR?`<button type="button" class="primary wide" id="voiceMic" data-f="mic">🎤 ${mgText('Нажми и говори','Tap and speak','Toca y habla','点击说话')}</button>`:`<p class="muted">${mgText('Распознавание речи в этом браузере недоступно. Нажми значок микрофона на клавиатуре телефона и продиктуй в поле ниже.','Speech recognition is unavailable here. Use the microphone on your keyboard and dictate into the box below.','Reconocimiento no disponible. Usa el micrófono del teclado.','此浏览器不支持语音识别，请使用键盘上的麦克风。')}</p>`}
+ <textarea id="voiceText" rows="3" placeholder="${mgText('или напиши: 2 яйца, 200 г гречки, стакан молока','or type: 2 eggs, 200 g buckwheat','o escribe aquí','或在此输入')}"></textarea>
+ <div id="voiceRows" class="vrows"></div><div id="voiceTotal" class="vtotal"></div>
+ <div class="mg-dialog-actions"><button type="button" data-f="cancel">${cancelLabel()}</button><button type="button" class="primary" data-f="ok">${mgText('Добавить','Add','Añadir','添加')}</button></div></div>`;
+ document.body.appendChild(back);
+ const ta=back.querySelector('#voiceText');let tm;
+ ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(voiceReparse,250)});
+ back.addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]'),s=voiceState;if(e.target===back){voiceClose();return}if(!b)return;
+  const f=b.dataset.f,i=+b.dataset.i;
+  if(f==='cancel')voiceClose();
+  else if(f==='ok')voiceCommit();
+  else if(f==='mic')voiceMic();
+  else if(f==='skip'){s.rows[i].skip=!s.rows[i].skip;b.closest('.vrow').classList.toggle('skip',s.rows[i].skip);voiceTotals()}
+ });
+ back.addEventListener('change',e=>{
+  const el=e.target.closest('[data-f]');if(!el)return;const s=voiceState,r=s.rows[+el.dataset.i];if(!r)return;
+  const f=el.dataset.f;
+  if(f==='food')r.sel=+el.value;else if(f==='g')r.grams=Math.max(0,num(el.value));else if(f==='ml')r.ml=Math.max(0,num(el.value));else if(f==='meal')r.meal=el.value;
+  r.est=false;voiceTotals();
+ });
+ voiceReparse();
+}
+function voiceMic(){
+ const s=voiceState,btn=document.getElementById('voiceMic'),ta=document.getElementById('voiceText');
+ if(s.listening){s.rec&&s.rec.stop();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const rec=new SR();rec.lang={ru:'ru-RU',en:'en-US',es:'es-ES',zh:'zh-CN'}[mygymLang]||'ru-RU';rec.interimResults=true;rec.continuous=true;
+ const base=ta.value?ta.value.trim()+', ':'';let fin='';
+ rec.onresult=e=>{let tmp='';fin='';for(let k=0;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=t+' ';else tmp+=t}ta.value=base+fin+tmp;voiceReparse()};
+ rec.onend=()=>{s.listening=false;if(btn){btn.textContent='🎤 '+mgText('Нажми и говори','Tap and speak','Toca y habla','点击说话');btn.classList.remove('rec')}voiceReparse()};
+ rec.onerror=e=>{s.listening=false;if(e.error==='not-allowed'||e.error==='service-not-allowed')toast&&0;if(btn){btn.classList.remove('rec');if(e.error==='not-allowed')btn.textContent=mgText('Нет доступа к микрофону — разреши в настройках','Microphone blocked','Micrófono bloqueado','麦克风被禁用')}};
+ s.rec=rec;s.listening=true;btn.textContent='⏹ '+mgText('Слушаю… нажми, чтобы закончить','Listening… tap to stop','Escuchando… toca para parar','正在听… 点击停止');btn.classList.add('rec');
+ try{rec.start()}catch(e){s.listening=false}
+}
+function voiceClose(){const s=voiceState;if(!s)return;try{s.rec&&s.rec.abort()}catch(e){}s.back.remove();voiceState=null}
+function voiceCommit(){
+ const s=voiceState;try{s.rec&&s.rec.stop()}catch(e){}
+ const d=foodDay();let n=0;
+ for(const r of s.rows){
+  if(r.skip)continue;
+  if(r.water){if(r.ml>0){d.water+=r.ml;fd().waterLast=r.ml;n++}continue}
+  if(r.sel<0||!(r.grams>0))continue;
+  const x=r.cands[r.sel].food;d.items.push({name:x[0],values:x.slice(1),qty:r.grams,meal:r.meal});n++;
+ }
+ if(!n){return}
+ save();voiceClose();renderFood();
 }
 
 let myNumTarget=null,myNumTyped='';
