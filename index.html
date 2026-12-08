@@ -279,6 +279,9 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .fw-card .food-water-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fw-card .food-water-actions button{min-height:46px;border-radius:23px}
 .mt{min-width:0}.mt-c{width:100%;max-width:74px;height:auto;aspect-ratio:1}.mt-n{font-size:15px}
 @media(max-width:360px){.fw-card{padding:14px}.mt-n{font-size:13px}.fw-title b{font-size:21px}.fw-circ{width:44px;height:44px}.fw-chip{height:44px;padding:0 12px}}
+.fw-sub{display:block;margin:6px auto 0;text-align:center}
+.fw-two>.fw-card{min-width:0}.fw-btn{font-size:15px;padding:0 6px;white-space:nowrap}
+@media(max-width:360px){.fw-two{gap:8px}.fw-two .fw-card{padding:12px}.fw-two .fw-big{font-size:24px}.fw-btn{font-size:13px}}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -1215,7 +1218,7 @@ function foodUseTemplate(k,m){const t=fd().templates?.[k];if(!t)return;foodDay()
 async function foodDeleteTemplate(k){const t=fd().templates?.[k];if(!t)return;if(!await dialog({title:mgText('Удалить шаблон?','Delete template?','¿Eliminar plantilla?','删除模板？'),html:`<p>${esc(t.name)}</p>`,ok:mgText('Удалить','Delete','Eliminar','删除'),cancel:cancelLabel(),danger:true}))return;fd().templates.splice(k,1);save();renderFood()}
 function foodShortcuts(m,hasEntries){
  quickList=quickItems();const templates=fd().templates||[],y=yesterdayItems(m);
- return `<div class="actions" style="margin:4px 0 8px"><button class="small primary" onclick="voiceOpen('${m}')">🎤 ${mgText('Надиктовать','Dictate','Dictar','语音')}</button><button class="small" onclick="labelOpen('${m}')">📷 ${mgText('Этикетка','Label','Etiqueta','标签')}</button>${y.length?`<button class="small" onclick="foodCopyYesterday('${m}')">⧉ ${mgText('Как вчера','Copy yesterday','Copiar de ayer','复制昨天')} (${y.length})</button>`:''}${hasEntries?`<button class="small" onclick="foodSaveTemplate('${m}')">☆ ${mgText('В шаблоны','Save template','Guardar plantilla','存为模板')}</button>`:''}</div>
+ return `<div class="actions" style="margin:4px 0 8px"><button class="small primary" onclick="voiceOpen('${m}')">🎤 ${mgText('Надиктовать','Dictate','Dictar','语音')}</button><button class="small" onclick="labelOpen('${m}')">📷 ${mgText('Этикетка','Label','Etiqueta','标签')}</button><button class="small" onclick="barcodeOpen('${m}')">▮▯▮ ${mgText('Штрихкод','Barcode','Código','条码')}</button>${y.length?`<button class="small" onclick="foodCopyYesterday('${m}')">⧉ ${mgText('Как вчера','Copy yesterday','Copiar de ayer','复制昨天')} (${y.length})</button>`:''}${hasEntries?`<button class="small" onclick="foodSaveTemplate('${m}')">☆ ${mgText('В шаблоны','Save template','Guardar plantilla','存为模板')}</button>`:''}</div>
  ${templates.length?`<small class="muted">${mgText('Шаблоны','Templates','Plantillas','模板')}</small>${templates.map((t,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodUseTemplate(${k},'${m}')"><span>${esc(t.name)}<small>${nf(t.items.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0))} ${U.kcal()}</small></span><i class="plus">+</i></button><button aria-label="${mgText('Удалить шаблон','Delete template','Eliminar plantilla','删除模板')}" onclick="foodDeleteTemplate(${k})">×</button></div>`).join('')}`:''}
  ${quickList.length?`<div class="seg" style="margin:8px 0 2px">${[['recent',mgText('Недавние','Recent','Recientes','最近')],['frequent',mgText('Частые','Frequent','Frecuentes','常用')]].map(([k,l])=>`<button class="${quickMode===k?'active':''}" onclick="setQuickMode('${k}')">${l}</button>`).join('')}</div>${quickList.map((x,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodQuickAdd(${k},'${m}')"><span>${esc(foodDisplayName(x.name))}<small>${num(x.qty)} ${U.g()} · ${nf(x.values[0]*x.qty/100)} ${U.kcal()}</small></span><i class="plus">+</i></button></div>`).join('')}`:''}`;
 }
@@ -1525,7 +1528,7 @@ function renderFood(){
   <div class="g-side l"><b>${nf(t[0])}</b><small>${L('Съедено','Eaten','Consumido','已摄入')}</small></div><div class="g-side r"><b>${nf(burned)}</b><small>${L('Сожжено','Burned','Quemado','已消耗')}</small></div>
   <div class="wms">${macro(3,'',L('Углеводы','Carbs','Carbohidratos','碳水'),'--c')}${macro(1,'',L('Белки','Protein','Proteínas','蛋白质'),'--p')}${macro(2,'',L('Жиры','Fat','Grasas','脂肪'),'--f')}</div></div>
  <div class="fw-card"><div class="fw-h"><span>${L('Приёмы пищи','Meals','Comidas','餐次')}</span><span class="muted">${nf(t[0])} / ${nf(goals[0])} ${U.kcal()}</span></div><div class="mts">${tiles}</div>
-  ${foodOpenMeal?foodMealBody(foodOpenMeal,openEntries):`<div class="actions fw-acts"><button class="small primary" onclick="foodOpenFor(voiceOpen)">🎤 ${L('Надиктовать','Dictate','Dictar','语音')}</button><button class="small" onclick="foodOpenFor(labelOpen)">📷 ${L('Этикетка','Label','Etiqueta','标签')}</button></div>`}</div>
+  ${foodOpenMeal?foodMealBody(foodOpenMeal,openEntries):`<div class="actions fw-acts"><button class="small primary" onclick="foodOpenFor(voiceOpen)">🎤 ${L('Надиктовать','Dictate','Dictar','语音')}</button><button class="small" onclick="foodOpenFor(labelOpen)">📷 ${L('Этикетка','Label','Etiqueta','标签')}</button><button class="small" onclick="foodOpenFor(barcodeOpen)">▮▯▮ ${L('Штрихкод','Barcode','Código','条码')}</button></div>`}</div>
  <div class="fw-card"><div class="fw-h"><span>${L('Оценка питания','Nutrition score','Puntuación','营养评分')}</span></div><div class="sc-title ${has?'':'muted'}">${verdict}</div><div class="sc-bar">${seg(okK)}${seg(okP)}${seg(okF)}</div>
   ${row('🥦',L('Клетчатка','Fiber','Fibra','膳食纤维'),t[4],goals[4],U.g())}${row('🍗',L('Белки','Protein','Proteínas','蛋白质'),t[1],goals[1],U.g())}${row('🔥',L('Калории','Calories','Calorías','热量'),t[0],goals[0],U.kcal())}</div>
  <div class="fw-card"><div class="fw-h"><span>${L('Вода','Water','Agua','水')}</span><button type="button" class="fw-link" onclick="foodGoalEdit(5)">${L('Цель','Goal','Objetivo','目标')} ${nf(goals[5])} ✎</button></div><div class="fw-big">${nf(d.water)}<small> / ${nf(goals[5])} ${U.ml()}</small></div><div class="glasses">${glasses}</div><div class="food-water-actions">${[200,330,500].map(q=>`<button onclick="foodQuickWater(${q})">+${q}</button>`).join('')}<button onclick="foodWaterUndo()">↶</button></div></div>
@@ -1583,7 +1586,7 @@ function labelForm(meal,v,raw){
  const got=[v.kcal,v.p,v.f,v.c].filter(x=>x!==null).length;
  if(st&&raw)st.textContent=got>=3?mgText('Проверь значения — на этикетке они должны быть на 100 г.','Check the values — they must be per 100 g.','Revisa los valores: deben ser por 100 g.','请核对数值，应为每100克。'):mgText('Нашлось не всё — заполни недостающее вручную.','Not everything was found — fill in the rest.','No se encontró todo; completa a mano.','未找全，请手动补充。');
  const f=(id,label,val,step='any')=>`<label class="lf"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step}" value="${val===null||val===undefined?'':val}"></label>`;
- $id('labelForm').innerHTML=`<label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="lbName" type="text" placeholder="${mgText('например, Йогурт Эрмигурт','e.g. Greek yogurt','p. ej. Yogur','例如 酸奶')}"></label>
+ $id('labelForm').innerHTML=`<label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="lbName" type="text" value="${esc(v.name||'')}" placeholder="${mgText('например, Йогурт Эрмигурт','e.g. Greek yogurt','p. ej. Yogur','例如 酸奶')}"></label>
  <div class="lgrid">${f('lbK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v.kcal)}${f('lbP',mgText('Белки','Protein','Proteínas','蛋白质'),v.p)}${f('lbF',mgText('Жиры','Fat','Grasas','脂肪'),v.f)}${f('lbC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v.c)}${f('lbFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v.fi??0)}${f('lbG',mgText('Съел, г','Eaten, g','Comido, g','食用克数'),100)}</div>
  <div class="mg-dialog-actions"><button type="button" class="primary" id="labelSave">${mgText('Сохранить продукт и добавить','Save food and add','Guardar y añadir','保存并添加')}</button></div>`;
  $id('labelSave').onclick=()=>{
@@ -1594,6 +1597,50 @@ function labelForm(meal,v,raw){
   foodDay().items.push({name,values:[k,p,fa,c,fi],qty:q,meal:labelState.meal});
   save();labelClose();renderFood();
  };
+}
+
+
+/* ---------- Штрихкод ---------- */
+function barcodeLoad(){
+ if(window.ZXing)return Promise.resolve();
+ return new Promise((ok,bad)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';x.onload=ok;x.onerror=()=>bad(new Error('load'));document.head.appendChild(x)});
+}
+function barcodeMap(j){
+ if(!j||j.status!==1||!j.product)return null;
+ const p=j.product,n=p.nutriments||{},g=k=>{const v=parseFloat(n[k]);return Number.isFinite(v)?v:null};
+ let kcal=g('energy-kcal_100g');if(kcal===null){const kj=g('energy_100g');if(kj!==null)kcal=Math.round(kj/4.184)}
+ const name=[(p.product_name_ru||p.product_name||'').trim(),(p.brands||'').split(',')[0].trim()].filter(Boolean).join(' · ');
+ return {name,kcal,p:g('proteins_100g'),f:g('fat_100g'),c:g('carbohydrates_100g'),fi:g('fiber_100g')};
+}
+async function barcodeLookup(code){
+ const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_ru,brands,nutriments');
+ return barcodeMap(await r.json());
+}
+function barcodeOpen(meal){
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
+ inp.onchange=()=>{if(inp.files[0])barcodeRun(meal,inp.files[0])};inp.click();
+}
+async function barcodeRun(meal,file){
+ const back=document.createElement('div');back.className='mg-dialog-backdrop';labelState={back,meal};
+ const url=URL.createObjectURL(file);
+ back.innerHTML=`<div class="mg-dialog-panel voice"><h3>▮▯▮ ${mgText('Штрихкод','Barcode','Código de barras','条形码')}</h3><img src="${url}" alt="" style="width:100%;max-height:160px;object-fit:contain;border-radius:12px;background:#000"><p class="muted" id="labelStatus">${mgText('Ищу штрихкод на фото…','Looking for a barcode…','Buscando código…','正在查找条码…')}</p><div class="lgrid"><label class="lf" style="grid-column:1/3"><span>${mgText('Цифры штрихкода (если не распознался)','Barcode digits (if not detected)','Dígitos del código','条码数字')}</span><input id="bcCode" type="text" inputmode="numeric"></label></div><div class="mg-dialog-actions"><button type="button" id="labelCancel">${cancelLabel()}</button><button type="button" class="primary" id="bcFind">${mgText('Найти','Find','Buscar','查找')}</button></div><div id="labelForm"></div></div>`;
+ document.body.appendChild(back);
+ const st=$id('labelStatus'),done=async code=>{
+  st.textContent=mgText('Ищу в базе Open Food Facts…','Searching Open Food Facts…','Buscando en Open Food Facts…','正在查询 Open Food Facts…');
+  try{
+   const v=await barcodeLookup(code);if(!labelState)return;
+   if(!v||(v.kcal===null&&v.p===null)){st.textContent=mgText('Такого продукта в базе нет или нет данных о питательности. Сфотографируй этикетку (кнопка «Этикетка») или введи значения вручную.','Not found or no nutrition data. Try the label button or enter values manually.','No encontrado. Prueba la etiqueta o introduce a mano.','未找到或无营养数据，可拍标签或手动输入。');labelForm(meal,{name:v?.name||''},'');return}
+   labelForm(meal,v,'x');st.textContent=mgText('Нашёл. Проверь значения на 100 г.','Found. Check the per 100 g values.','Encontrado. Revisa los valores por 100 g.','已找到，请核对每100克数值。');
+  }catch(e){if(labelState)st.textContent=mgText('Не удалось связаться с базой (нужен интернет).','Could not reach the database (internet needed).','Sin conexión con la base.','无法连接数据库。')}
+ };
+ $id('labelCancel').onclick=labelClose;$id('bcFind').onclick=()=>{const c=$id('bcCode').value.replace(/\D/g,'');if(c.length>=8)done(c)};
+ try{
+  await barcodeLoad();
+  const img=new Image();img.src=url;await img.decode();
+  const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  const rd=new ZXing.BrowserMultiFormatReader(hints);const r=await rd.decodeFromImageElement(img);
+  if(!labelState)return;$id('bcCode').value=r.getText();done(r.getText());
+ }catch(e){if(labelState)st.textContent=mgText('Штрихкод на фото не распознан. Введи цифры под штрихкодом и нажми «Найти».','Barcode not detected. Type the digits and tap Find.','No detectado. Escribe los dígitos y pulsa Buscar.','未识别，请输入条码下方数字后点击查找。')}
 }
 
 let myNumTarget=null,myNumTyped='';
