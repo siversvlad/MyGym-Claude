@@ -309,6 +309,18 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 @media(max-width:360px){.wt-chips button{font-size:13px}.wt-chips button.ic small{font-size:10px}.wt-goal{font-size:15px;padding:4px 7px}.fw-acts3 button{font-size:12px}}
 .fw-big>small{margin-left:5px}
 .fw-acts3.in{width:100%;box-sizing:border-box;flex:0 0 100%;max-width:100%}.fw-acts3 button{min-width:0}
+
+.fw-two .fw-card{display:flex;flex-direction:column}
+.fw-two .fw-h{min-height:34px;margin-bottom:6px;align-items:center}
+.fw-two .fw-big{margin:0 0 12px;min-height:40px;align-items:baseline}
+.fw-two .bar{margin-top:auto}
+.fw-two .fw-btn{margin-top:14px}
+.fw-two .fw-h{height:34px;min-height:34px;margin:0 0 6px}.fw-two .fw-h .fw-link{padding:0 4px;height:34px;display:flex;align-items:center}
+.fw-two .fw-big{flex-wrap:nowrap;white-space:nowrap;height:44px;min-height:44px;margin:0 0 10px;font-size:30px;align-items:baseline}
+.fw-two .fw-big>small{font-size:16px}
+.fw-two .bar{margin-top:0;flex:none}.fw-two .fw-btn{margin-top:auto}
+@media(max-width:360px){.fw-two .fw-big{font-size:24px}.fw-two .fw-big>small{font-size:13px}}
+.fw-two .bar{margin-bottom:14px}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -1165,7 +1177,7 @@ function mgNumSteps(input){
  const step=num(input.dataset.step),box=$id('myNumSteps');
  box.innerHTML=step?[-step,step].map(v=>`<button type="button" onclick="myNumStep(${v})">${v>0?'+':'−'}${nf(Math.abs(v),2)}</button>`).join(''):'';
 }
-function myNumStep(v){const now=Number(myNumTyped.replace(',','.'))||0;myNumTyped=String(Math.max(0,Math.round((now+v)*100)/100)).replace('.',',');myNumShow()}
+function myNumStep(v){myNumFresh=false;const now=Number(myNumTyped.replace(',','.'))||0;myNumTyped=String(Math.max(0,Math.round((now+v)*100)/100)).replace('.',',');myNumShow()}
 
 /* ---------- 9.1: крупный экран подхода ---------- */
 let focusEx=null;
@@ -1515,7 +1527,7 @@ function foodGlass(k,filled,partial){return `<button type="button" class="glass 
 function foodGlassTap(k){const d=foodDay(),g=250,filled=Math.floor(d.water/g);const to=k>=filled?(k+1)*g:k*g;fd().waterLast=Math.max(0,to-d.water);d.water=to;save();renderFood()}
 async function foodAskNumber(title,value,suffix=''){
  window.__askv=String(value);
- const ok=await dialog({title,ok:'OK',cancel:cancelLabel(),html:`<input type="number" inputmode="decimal" value="${value}" oninput="window.__askv=this.value" style="width:100%;font-size:22px;padding:10px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line)">${suffix?`<p class="muted">${suffix}</p>`:''}`});
+ const ok=await dialog({title,ok:'OK',cancel:cancelLabel(),html:`<input type="number" inputmode="decimal" autofocus onfocus="this.select()" value="${Number(value)===0?'':value}" placeholder="0" oninput="window.__askv=this.value" style="width:100%;font-size:22px;padding:10px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line)">${suffix?`<p class="muted">${suffix}</p>`:''}`});
  if(!ok)return null;const v=parseFloat(String(window.__askv).replace(',','.'));return Number.isFinite(v)&&v>=0?v:null;
 }
 async function foodStepsEdit(){const v=await foodAskNumber(mgText('Шаги за день','Steps today','Pasos de hoy','今日步数'),foodDay().steps||0);if(v===null)return;foodDay().steps=Math.round(v);save();renderFood()}
@@ -1680,6 +1692,24 @@ async function barcodeRun(meal,file){
  }catch(e){if(labelState)st.textContent=mgText('Штрихкод на фото не распознан. Введи цифры под штрихкодом и нажми «Найти».','Barcode not detected. Type the digits and tap Find.','No detectado. Escribe los dígitos y pulsa Buscar.','未识别，请输入条码下方数字后点击查找。')}
 }
 
+/* ---------- 9.8: ввод цифр без лишнего нуля ---------- */
+let myNumFresh=false;
+function myNumOpen(input){
+ if(Date.now()<myNumSuppressClickUntil||myNumTarget)return;
+ myNumTarget=input;const v=String(input.value||'').replace('.',',');myNumTyped=(Number(v.replace(',','.'))===0&&!v.includes(','))?'':v;myNumFresh=true;
+ input.blur();mgNumSteps(input);document.getElementById('myNumPad').classList.add('open');myNumShow();
+}
+function myNumKey(k){
+ if(k==='del'){myNumTyped=myNumTyped.slice(0,-1);myNumFresh=false}
+ else{
+  if(myNumFresh){myNumTyped='';myNumFresh=false}
+  if(k===','){if(!myNumTyped.includes(','))myNumTyped+=(myNumTyped?'':'0')+','}
+  else{if(myNumTyped==='0')myNumTyped='';if(myNumTyped.length<12)myNumTyped+=k}
+ }
+ myNumShow();
+}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=number]')){try{t.select()}catch(_){}}});
+
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
 document.addEventListener('touchstart',e=>{
@@ -1704,17 +1734,6 @@ document.addEventListener('click',e=>{
  }
 },true);
 function myNumShow(){document.getElementById('myNumValue').textContent=myNumTyped||'0'}
-function myNumOpen(input){
- if(Date.now()<myNumSuppressClickUntil||myNumTarget)return;
- myNumTarget=input;myNumTyped=String(input.value||'').replace('.',',');
- input.blur();mgNumSteps(input);document.getElementById('myNumPad').classList.add('open');myNumShow();
-}
-function myNumKey(k){
- if(k==='del')myNumTyped=myNumTyped.slice(0,-1);
- else if(k===','){if(!myNumTyped.includes(','))myNumTyped+=(myNumTyped?'':'0')+','}
- else if(myNumTyped.length<12)myNumTyped+=k;
- myNumShow();
-}
 function myNumClose(ok){
  const input=myNumTarget;if(!input)return;
  myNumTarget=null;document.getElementById('myNumPad').classList.remove('open');
