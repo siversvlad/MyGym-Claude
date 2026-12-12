@@ -340,6 +340,24 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .wr-c b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
 .wr-l{font-size:13.5px;color:var(--muted);margin-top:2px}.wr small{font-size:12px;color:var(--muted);white-space:nowrap}
 @media(max-width:360px){.wr-c{width:52px;height:52px}.wr-c b{font-size:14px}.wr-l{font-size:12px}.wr small{font-size:11px}}
+
+.mg-dialog-panel input[type=number]{margin-bottom:18px}
+.mg-dialog-panel .mg-dialog-actions{margin-top:4px}
+.fw-two .fw-card{padding:14px 16px;gap:0}
+.fw-two .fw-h{margin:0 0 6px;font-size:16px}
+.fw-two .fw-big{height:auto;min-height:0;margin:0;gap:8px;align-items:center;flex-wrap:nowrap}
+.fw-two .fw-val{font-size:24px;padding:2px 10px;line-height:1.2}
+.fw-two .fw-val.plain{padding:2px 0}
+.fw-two .fw-goal{font-size:15px;padding:4px 9px;line-height:1.2}
+.fw-two .fw-sub2{margin:8px 0 0;min-height:0;font-size:13px}
+@media(max-width:360px){.fw-two .fw-val{font-size:20px;padding:2px 7px}.fw-two .fw-goal{font-size:13px;padding:3px 6px}}
+
+.mt{position:relative;border:1.5px solid transparent;border-radius:20px;transition:background .2s,border-color .2s}
+.mt.sel{background:color-mix(in srgb,var(--ok) 11%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.mt.sel .mt-n{color:var(--ok);font-weight:700}
+.mt.sel .mt-fg{stroke:var(--ok)}
+.mt.sel .mt-bg{stroke:color-mix(in srgb,var(--ok) 25%,transparent)}
+.mt.sel .mt-plus{background:var(--ok);color:#fff}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -428,7 +446,6 @@ function foodSwipeStart(e,el){const t=e.touches[0];el.dataset.x=t.clientX;el.dat
 function foodSwipeMove(e,el){const t=e.touches[0],dx=t.clientX-Number(el.dataset.x),dy=t.clientY-Number(el.dataset.y);if(Math.abs(dy)>Math.abs(dx)||Math.abs(dx)<7)return;el.dataset.moved='1';el.dataset.dx=dx;const base=el.dataset.wasOpen==='edit'?108:el.dataset.wasOpen==='delete'?-108:0;const offset=el.dataset.wasOpen?Math.max(-108,Math.min(108,base+dx)):Math.max(-108,Math.min(108,dx));el.style.setProperty('--food-shift',offset+'px')}
 function foodSwipeEnd(e,el){const dx=Number(el.dataset.dx||0),was=el.dataset.wasOpen||'';if(el.dataset.moved!=='1')return;foodSuppressClickUntil=Date.now()+420;document.querySelectorAll('.food-result-line').forEach(x=>{if(x!==el){x.dataset.open='';x.style.setProperty('--food-shift','0px')}});let next='';if(was){next=''}else if(dx>50){next='edit'}else if(dx< -50){next='delete'}el.dataset.open=next;el.style.setProperty('--food-shift',next==='edit'?'108px':next==='delete'?'-108px':'0px')}
 function foodRowClick(e){if(Date.now()<foodSuppressClickUntil){e.preventDefault();e.stopPropagation();return false}return true}
-function foodSelect(key){if(Date.now()<foodSuppressClickUntil)return;foodSelectedKey=key;const search=document.getElementById('foodSearch');const found=foodCatalogRows().find(o=>o.key===key);if(search&&found)search.value=foodDisplayName(found.food[0]);foodOptions()}
 function foodAdd(){
  const x=foodCatalogRows().find(o=>o.key===foodSelectedKey)?.food,input=document.getElementById('foodQty');
  const q=foodNumber(input?.value);
@@ -1077,25 +1094,29 @@ function foodOptions(){
  if(!search||!box)return;
  const rows=foodCatalogRows(),selected=rows.find(o=>o.key===foodSelectedKey);
  const q=selected?'':foodNormalizeName(search.value);
- const recent=foodRecentNames(),cats=[...(recent.length?['recent']:[]),...FOOD_GROUPS];
+ const recent=foodRecentNames(),freq=foodFrequentNames(),cats=[...(recent.length?['recent']:[]),...(freq.length?['frequent']:[]),...FOOD_GROUPS];
  if(foodCategory==='recent'&&!recent.length)foodCategory='Все';
- $id('foodCategories').innerHTML=cats.map(g=>`<button type="button" class="${foodCategory===g?'active':''}" onclick="foodSetCategory('${g}')">${g==='recent'?'🕘 '+mgText('Недавние','Recent','Recientes','最近'):foodCategoryLabel(g)}</button>`).join('');
+ if(foodCategory==='frequent'&&!freq.length)foodCategory='Все';
+ $id('foodCategories').innerHTML=cats.map(g=>`<button type="button" class="${foodCategory===g?'active':''}" onclick="foodSetCategory('${g}')">${g==='recent'?'🕘 '+mgText('Недавние','Recent','Recientes','最近'):g==='frequent'?'⭐ '+mgText('Частые','Frequent','Frecuentes','常用'):foodCategoryLabel(g)}</button>`).join('');
  /* Поиск по тексту идёт по всему каталогу, независимо от выбранной категории */
  const words=q.split(' ').filter(Boolean);
  let matches=rows.filter(o=>{
   if(q){const a=foodNormalizeName(o.food[0]),b=foodNormalizeName(foodDisplayName(o.food[0]));return words.every(w=>a.includes(w)||b.includes(w))||(words.length>1&&words.every(w=>{const t=w.length>4?w.slice(0,4):w;return a.includes(t)||b.includes(t)}))}
   if(foodCategory==='recent')return recent.includes(foodNormalizeName(o.food[0]));
+  if(foodCategory==='frequent')return freq.includes(foodNormalizeName(o.food[0]));
   return foodCategory==='Все'||foodGroupFor(o)===foodCategory;
  });
  if(q){const rank=o=>{const a=foodNormalizeName(o.food[0]),b=foodNormalizeName(foodDisplayName(o.food[0]));return a.startsWith(q)||b.startsWith(q)?0:words.every(w=>a.startsWith(w)||a.includes(' '+w)||b.startsWith(w)||b.includes(' '+w))?1:2};matches=matches.map(o=>[rank(o),o]).sort((x,y)=>x[0]-y[0]||x[1].food[0].length-y[1].food[0].length).map(x=>x[1])}
  if(!q&&foodCategory==='recent')matches.sort((a,b)=>recent.indexOf(foodNormalizeName(a.food[0]))-recent.indexOf(foodNormalizeName(b.food[0])));
+ if(!q&&foodCategory==='frequent')matches.sort((a,b)=>freq.indexOf(foodNormalizeName(a.food[0]))-freq.indexOf(foodNormalizeName(b.food[0])));
  const top=box.scrollTop;
  box.innerHTML=matches.slice(0,80).map(({food:x,key})=>`<div class="food-result-line" ontouchstart="foodSwipeStart(event,this)" ontouchmove="foodSwipeMove(event,this)" ontouchend="foodSwipeEnd(event,this)" onclick="foodRowClick(event)"><div class="food-result-actions"><button type="button" class="food-action-edit" onclick="foodOpenEditor('edit','${key}')">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button type="button" class="food-action-delete" onclick="foodDeleteCatalog('${key}')">${mgText('Удалить','Delete','Eliminar','删除')}</button></div><div class="food-result-front"><button type="button" class="food-result ${foodSelectedKey===key?'selected':''}" onclick="foodSelect('${key}')"><span>${esc(foodDisplayName(x[0]))}</span><small>${num(x[1])} ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(x[2],1)} · ${mgText('Ж','F','G','脂')} ${nf(x[3],1)} · ${mgText('У','C','C','碳')} ${nf(x[4],1)}<br>100 ${U.g()}</small></button></div></div>`).join('')||`<div class="food-empty">${mgText('Ничего не найдено. Добавьте свой продукт.','No results. Add a custom food.','Sin resultados. Añade tu alimento.','未找到，请添加自定义食物。')}</div>`;
  box.scrollTop=top;
  chosen.innerHTML=selected?`<b>✓ ${esc(foodDisplayName(selected.food[0]))}</b><small>${num(selected.food[1])} ${U.kcal()} / 100 ${U.g()}</small>`:`<small>${mgText('Выберите продукт. Свайп по строке — изменить или удалить.','Pick a food. Swipe a row to edit or delete.','Elige un alimento. Desliza para editar o eliminar.','选择食物。左右滑动可编辑或删除。')}</small>`;
  foodPreview();
 }
-function foodSetCategory(g){foodCategory=g;foodSelectedKey=null;const s=$id('foodSearch');if(s)s.value='';foodOptions()}
+function foodFrequentNames(){const c=new Map();for(const k of Object.keys(fd().days))for(const x of fd().days[k].items){const n=foodNormalizeName(x.name);c.set(n,(c.get(n)||0)+1)}return [...c.entries()].sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0])}
+function foodSetCategory(g){foodCategory=g;try{localStorage.setItem('mygym-foodcat',g)}catch(e){}foodSelectedKey=null;const s=$id('foodSearch');if(s)s.value='';foodOptions()}
 
 /* ---------- Профиль ---------- */
 let themeChoice=localStorage.getItem('mygym-theme')||'auto';
@@ -1278,7 +1299,7 @@ function foodShortcuts(m,hasEntries){
  quickList=quickItems();const templates=fd().templates||[],y=yesterdayItems(m);
  return `<div class="actions" style="margin:4px 0 8px"><div class="fw-acts3 in"><button type="button" onclick="voiceOpen('${m}')">${IC.mic}<span>${mgText('Голосом','Voice','Voz','语音')}</span></button><button type="button" onclick="labelOpen('${m}')">${IC.label}<span>${mgText('Этикетка','Label','Etiqueta','标签')}</span></button><button type="button" onclick="barcodeOpen('${m}')">${IC.bar}<span>${mgText('Штрихкод','Barcode','Código','条码')}</span></button></div>${y.length?`<button class="small" onclick="foodCopyYesterday('${m}')">⧉ ${mgText('Как вчера','Copy yesterday','Copiar de ayer','复制昨天')} (${y.length})</button>`:''}${hasEntries?`<button class="small" onclick="foodSaveTemplate('${m}')">☆ ${mgText('В шаблоны','Save template','Guardar plantilla','存为模板')}</button>`:''}</div>
  ${templates.length?`<small class="muted">${mgText('Шаблоны','Templates','Plantillas','模板')}</small>${templates.map((t,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodUseTemplate(${k},'${m}')"><span>${esc(t.name)}<small>${nf(t.items.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0))} ${U.kcal()}</small></span><i class="plus">+</i></button><button aria-label="${mgText('Удалить шаблон','Delete template','Eliminar plantilla','删除模板')}" onclick="foodDeleteTemplate(${k})">×</button></div>`).join('')}`:''}
- ${quickList.length?`<div class="seg" style="margin:8px 0 2px">${[['recent',mgText('Недавние','Recent','Recientes','最近')],['frequent',mgText('Частые','Frequent','Frecuentes','常用')]].map(([k,l])=>`<button class="${quickMode===k?'active':''}" onclick="setQuickMode('${k}')">${l}</button>`).join('')}</div>${quickList.map((x,k)=>`<div class="food-entry"><button class="quickrow" onclick="foodQuickAdd(${k},'${m}')"><span>${esc(foodDisplayName(x.name))}<small>${num(x.qty)} ${U.g()} · ${nf(x.values[0]*x.qty/100)} ${U.kcal()}</small></span><i class="plus">+</i></button></div>`).join('')}`:''}`;
+  `;
 }
 
 /* ---------- 9.1: CSV ---------- */
@@ -1597,8 +1618,8 @@ function renderFood(){
   <div class="wt-chips">${[150,250,330,500].map(q=>`<button type="button" onclick="foodQuickWater(${q})">+${q}</button>`).join('')}<button type="button" class="ic" onclick="foodWaterEdit()">${IC.pen}<small>${L('Своё','Custom','Otro','自定义')}</small></button><button type="button" class="ic" onclick="foodWaterUndo()">${IC.undo}<small>${L('Отмена','Undo','Deshacer','撤销')}</small></button></div></div>
  <div class="fw-card fw-meals"><div class="mts">${tiles}</div>
   ${foodOpenMeal?foodMealBody(foodOpenMeal,openEntries):`<div class="fw-acts3"><button type="button" onclick="foodOpenFor(voiceOpen)">${IC.mic}<span>${L('Голосом','Voice','Voz','语音')}</span></button><button type="button" onclick="foodOpenFor(labelOpen)">${IC.label}<span>${L('Этикетка','Label','Etiqueta','标签')}</span></button><button type="button" onclick="foodOpenFor(barcodeOpen)">${IC.bar}<span>${L('Штрихкод','Barcode','Código','条码')}</span></button></div>`}</div>
- <div class="fw-two"><div class="fw-card"><div class="fw-h"><span>${L('Шаги','Steps','Pasos','步数')}</span></div><div class="fw-sub2">&nbsp;</div><div class="fw-big"><button type="button" class="fw-val" onclick="foodStepsEdit()" aria-label="${L('Ввести шаги','Enter steps','Introducir pasos','输入步数')}">${nf(steps)}</button><button type="button" class="fw-goal" onclick="foodStepsGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(sg)}</button></div><span class="bar"><i style="width:${Math.min(100,steps/sg*100)}%;background:var(--ok)"></i></span></div>
- <div class="fw-card"><div class="fw-h"><span>${L('Активность','Activity','Actividad','活动')}</span></div><div class="fw-sub2">${L('ккал из тренировок','kcal from workouts','kcal de entrenos','训练消耗千卡')}</div><div class="fw-big"><span class="fw-val plain">${nf(burned)}</span><button type="button" class="fw-goal" onclick="foodBurnGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(bg)}</button></div><span class="bar"><i style="width:${Math.min(100,burned/bg*100)}%;background:var(--ok)"></i></span></div></div>`;
+ <div class="fw-two"><div class="fw-card"><div class="fw-h"><span>${L('Шаги','Steps','Pasos','步数')}</span></div><div class="fw-big"><button type="button" class="fw-val" onclick="foodStepsEdit()" aria-label="${L('Ввести шаги','Enter steps','Introducir pasos','输入步数')}">${nf(steps)}</button><button type="button" class="fw-goal" onclick="foodStepsGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(sg)}</button></div><div class="fw-sub2">${L('шагов сегодня','steps today','pasos hoy','今日步数')}</div></div>
+ <div class="fw-card"><div class="fw-h"><span>${L('Активность','Activity','Actividad','活动')}</span></div><div class="fw-big"><span class="fw-val plain">${nf(burned)}</span><button type="button" class="fw-goal" onclick="foodBurnGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(bg)}</button></div><div class="fw-sub2">${L('ккал из тренировок','kcal from workouts','kcal de entrenos','训练消耗千卡')}</div></div></div>`;
  if(foodOpenMeal)foodOptions();
 }
 
@@ -1727,6 +1748,15 @@ function myNumKey(k){
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=number]')){try{t.select()}catch(_){}}});
 
 async function foodBurnGoal(){const v=await foodAskNumber(mgText('Цель по активности, ккал','Activity goal, kcal','Objetivo de actividad, kcal','活动目标（千卡）'),fd().burnGoal||500);if(v===null||v<=0)return;fd().burnGoal=Math.round(v);save();renderFood()}
+
+function foodSelect(key){
+ if(Date.now()<foodSuppressClickUntil)return;
+ const search=document.getElementById('foodSearch');
+ if(foodSelectedKey===key){foodSelectedKey=null;if(search)search.value='';foodOptions();return}
+ foodSelectedKey=key;const found=foodCatalogRows().find(o=>o.key===key);
+ if(search&&found)search.value=foodDisplayName(found.food[0]);foodOptions();
+}
+try{const c=localStorage.getItem('mygym-foodcat');if(c)foodCategory=c}catch(e){}
 
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
