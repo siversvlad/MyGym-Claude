@@ -411,6 +411,20 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .ph-bar{height:12px;border-radius:8px;background:var(--card2);overflow:hidden}
 .ph-bar i{display:block;height:100%;border-radius:8px;background:var(--ok)}
 .ph-setgoal{margin-top:14px;width:100%;background:transparent;border:2px dashed var(--accent);color:var(--accent);font-weight:700;border-radius:14px}
+/* 10.2: время между приёмами */
+.mtl{margin:0 0 10px}
+.mtl-cap{font-size:13px;color:var(--muted);text-align:center;margin-bottom:8px}.mtl-cap b{color:var(--text);font-size:15px}
+.mtl-row{display:flex;align-items:flex-start;overflow-x:auto;scrollbar-width:none}.mtl-row::-webkit-scrollbar{display:none}
+.mtl-n{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:36px}
+.mtl-n i{width:14px;height:14px;border-radius:50%;display:block;margin-top:9px}
+.mtl-n small{font-size:12px;font-weight:700}
+.mtl-n.now i{background:transparent;border:2px solid var(--ok);width:14px;height:14px;animation:mtlp 1.8s infinite}.mtl-n.now small{color:var(--ok)}
+@keyframes mtlp{70%{box-shadow:0 0 0 8px rgba(52,199,89,0)}0%{box-shadow:0 0 0 0 rgba(52,199,89,.45)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.mtl-s{flex:1 1 0;min-width:26px;position:relative;height:32px;display:flex;justify-content:center}
+.mtl-s::before{content:"";position:absolute;left:0;right:0;top:16px;border-top:2px solid var(--line)}
+.mtl-s b{position:relative;font-size:11.5px;line-height:14px;margin-top:0;padding:0 3px;background:var(--card);height:14px;color:var(--muted)}
+.mtl-s.live::before{border-top:2px dashed var(--ok)}.mtl-s.live b{color:var(--ok)}
+.mt-dot{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--card)}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -1212,7 +1226,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.1';
+const APP_VERSION='10.2';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1247,6 +1261,43 @@ function renderAbout(){
   [T2('Данные хранятся на устройстве, есть резервная копия.','Data stays on your device, with backup.')]];
  box.innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">${mgText('О приложении','About the app','Acerca de la aplicación','关于应用')}</summary><div style="padding-top:12px"><p><b>${T2('MyGym — персональный дневник тренировок и питания','MyGym — your personal workout and nutrition diary')}</b>${T2(', который помогает планировать занятия, следить за нагрузками и питанием и видеть свой прогресс.',', helping you plan workouts, track loads and food, and see your progress.')}</p><p>${T2('Возможности приложения:','App features:')}</p><ul>${L.map(x=>`<li>${x[0]}</li>`).join('')}</ul><p><b>${T2('MyGym — тренируйся, питайся, записывай, прогрессируй.','MyGym — train, eat well, log, progress.')}</b></p><p class="muted">${T2('Версия','Version')} ${APP_VERSION}</p></div></details>`;
 }
+
+
+/* 10.2: время между приёмами пищи */
+function foodStampTimes(d){
+ if(foodDate!==todayKey())return;const now=Date.now(),st=new Date().setHours(0,0,0,0);let ch=false;
+ for(const x of d.items){if(!x.t||x.t<st||x.t>now+60000){x.t=now;ch=true}}
+ if(ch)save();
+}
+function mtlFmt(ms){const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function mtlClock(t){const x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')}
+const MEAL_SEQ=['Завтрак','Перекус','Обед','Ужин'],MEAL_COL={'Завтрак':'#f59e0b','Перекус':'#ec4899','Обед':'#10b981','Ужин':'#6366f1'};
+function mealTimes(d,m){const ts=d.items.filter(x=>x.meal===m&&x.t).map(x=>x.t);return ts.length?{a:Math.min(...ts),b:Math.max(...ts)}:null}
+function mealEvents(d){
+ const ev=[];
+ for(const m of MEAL_SEQ){const ts=d.items.filter(x=>x.meal===m&&x.t).map(x=>x.t).sort((p,q)=>p-q);let cur=null;
+  for(const t of ts){if(cur&&t-cur.b<=25*60000)cur.b=t;else{cur={m,a:t,b:t};ev.push(cur)}}}
+ return ev.sort((p,q)=>p.a-q.a);
+}
+function foodTimelineHtml(d){
+ const ev=mealEvents(d);
+ if(!ev.length)return '<div id="mtl"></div>';
+ const live=foodDate===todayKey(),last=ev[ev.length-1];
+ let h='';
+ ev.forEach((e,k)=>{
+  if(k)h+=`<span class="mtl-s"><b>${mtlFmt(e.a-ev[k-1].b)}</b></span>`;
+  h+=`<span class="mtl-n"><i style="background:${MEAL_COL[e.m]}"></i><small>${mtlClock(e.a)}</small></span>`;
+ });
+ if(live)h+=`<span class="mtl-s live"><b>${mtlFmt(Date.now()-last.b)}</b></span><span class="mtl-n now"><i></i><small>${mgText('сейчас','now','ahora','现在')}</small></span>`;
+ const cap=live?mgText('С последнего приёма прошло','Since last meal','Desde la última comida','距上次进食')+' <b>'+mtlFmt(Date.now()-last.b)+'</b> '+mgText('ч:мин','h:mm','h:mm','时:分'):mgText('Время между приёмами, ч:мин','Time between meals, h:mm','Tiempo entre comidas, h:mm','进食间隔 时:分');
+ requestAnimationFrame(()=>{const r=document.querySelector('.mtl-row');if(r)r.scrollLeft=r.scrollWidth});
+ return `<div id="mtl" class="mtl"><div class="mtl-cap">${cap}</div><div class="mtl-row">${h}</div></div>`;
+}
+function foodTimelineTick(){
+ const b=document.getElementById('mtl');if(!b||foodDate!==todayKey()||!document.getElementById('nutrition')?.classList.contains('active'))return;
+ const d=foodDay(),tmp=document.createElement('div');tmp.innerHTML=foodTimelineHtml(d);const n=tmp.firstElementChild;if(n)b.replaceWith(n);
+}
+setInterval(foodTimelineTick,20000);
 
 /* ---------- 9.1: оборудование ---------- */
 let equipFilter='Любое';
@@ -1692,8 +1743,9 @@ function renderFood(){
  const RR=24,RC=2*Math.PI*RR,ring=(i,label,color)=>{const p=Math.min(1,goals[i]>0?t[i]/goals[i]:0);return `<button type="button" class="wr" onclick="foodGoalEdit(${i})" aria-label="${label}"><span class="wr-c"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${RR}" class="wr-bg"/>${t[i]>0?`<circle cx="30" cy="30" r="${RR}" class="wr-fg" style="stroke:var(${color})" stroke-dasharray="${RC*p} ${RC}" transform="rotate(-90 30 30)"/>`:''}</svg><b>${nf(t[i])}</b></span><span class="wr-l">${label}</span><small>${mgText('из','of','de','/')} ${nf(goals[i])} ${U.g()}</small></button>`};
  const macro=(i,icon,label,color)=>`<button type="button" class="wm" onclick="foodGoalEdit(${i})"><span class="wm-h"><i style="background:var(${color})"></i>${label}</span><span class="bar"><i style="width:${pct(i)}%;background:var(${color})"></i></span><small>${nf(t[i],1)} / ${nf(goals[i])} ${U.g()}</small></button>`;
  // приёмы пищи
- const tiles=FOOD_MEALS.map(m=>{const e=d.items.filter(x=>x.meal===m),kc=e.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0),tg=goals[0]*MEAL_SHARE[m],p=tg>0?Math.min(1,kc/tg):0,rr=36,cc=2*Math.PI*rr;
-  return `<button type="button" class="mt ${foodOpenMeal===m?'sel':''}" onclick="foodPickMeal('${m}')"><span class="mt-c"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${rr}" class="mt-bg"/>${kc>0?`<circle cx="40" cy="40" r="${rr}" class="mt-fg" stroke-dasharray="${cc*p} ${cc}" transform="rotate(-90 40 40)"/>`:''}</svg><em>${MEAL_ICON[m]}</em><b class="mt-plus">${foodOpenMeal===m?'−':'+'}</b></span><span class="mt-n">${mealLabel(m)}</span><small>${nf(kc)} ${U.kcal()}</small></button>`}).join('');
+ foodStampTimes(d);
+ const tiles=['Завтрак','Перекус','Обед','Ужин'].map(m=>{const e=d.items.filter(x=>x.meal===m),kc=e.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0),tg=goals[0]*MEAL_SHARE[m],p=tg>0?Math.min(1,kc/tg):0,rr=36,cc=2*Math.PI*rr;
+  return `<button type="button" class="mt ${foodOpenMeal===m?'sel':''}" onclick="foodPickMeal('${m}')"><span class="mt-c"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${rr}" class="mt-bg"/>${kc>0?`<circle cx="40" cy="40" r="${rr}" class="mt-fg" stroke-dasharray="${cc*p} ${cc}" transform="rotate(-90 40 40)"/>`:''}</svg><em>${MEAL_ICON[m]}</em><i class="mt-dot" style="background:${MEAL_COL[m]}"></i><b class="mt-plus">${foodOpenMeal===m?'−':'+'}</b></span><span class="mt-n">${mealLabel(m)}</span><small>${nf(kc)} ${U.kcal()}</small></button>`}).join('');
  const openEntries=foodOpenMeal?d.items.filter(x=>x.meal===foodOpenMeal):[];
  // оценка питания
  const has=d.items.length>0,okK=t[0]>=goals[0]*.8&&t[0]<=goals[0]*1.08,okP=goals[1]>0&&t[1]>=goals[1]*.85,okF=goals[4]>0&&t[4]>=goals[4]*.7;
@@ -1716,7 +1768,7 @@ function renderFood(){
   <div class="wt-row"><div class="fw-big"><span class="wt-cur">${nf(d.water)}</span><button type="button" class="wt-goal" onclick="foodGoalEdit(5)" aria-label="${L('Изменить цель по воде','Change water goal','Cambiar objetivo','修改饮水目标')}">/ ${nf(goals[5])} ${U.ml()}</button></div><button type="button" class="wt-add" onclick="foodQuickWater(${fd().waterLast||250})" aria-label="+${fd().waterLast||250}"><span>+${fd().waterLast||250}</span><small>${U.ml()}</small></button></div>
   <span class="wt-bar"><i style="width:${Math.min(100,goals[5]>0?d.water/goals[5]*100:0)}%"></i></span>
   <div class="wt-chips">${[150,250,330,500].map(q=>`<button type="button" onclick="foodQuickWater(${q})">+${q}</button>`).join('')}<button type="button" class="ic" onclick="foodWaterEdit()">${IC.pen}<small>${L('Своё','Custom','Otro','自定义')}</small></button><button type="button" class="ic" onclick="foodWaterUndo()">${IC.undo}<small>${L('Отмена','Undo','Deshacer','撤销')}</small></button></div></div>
- <div class="fw-card fw-meals"><div class="mts">${tiles}</div>
+ <div class="fw-card fw-meals">${foodTimelineHtml(d)}<div class="mts">${tiles}</div>
   ${foodOpenMeal?foodMealBody(foodOpenMeal,openEntries):`<div class="fw-acts3"><button type="button" onclick="foodOpenFor(voiceOpen)">${IC.mic}<span>${L('Голосом','Voice','Voz','语音')}</span></button><button type="button" onclick="foodOpenFor(labelOpen)">${IC.label}<span>${L('Этикетка','Label','Etiqueta','标签')}</span></button><button type="button" onclick="foodOpenFor(barcodeOpen)">${IC.bar}<span>${L('Штрихкод','Barcode','Código','条码')}</span></button></div>`}</div>
  <div class="fw-two"><div class="fw-card"><div class="fw-h"><span>${L('Шаги','Steps','Pasos','步数')}</span></div><div class="fw-big"><button type="button" class="fw-val" onclick="foodStepsEdit()" aria-label="${L('Ввести шаги','Enter steps','Introducir pasos','输入步数')}">${nf(steps)}</button><button type="button" class="fw-goal" onclick="foodStepsGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(sg)}</button></div><div class="fw-sub2">${L('шагов сегодня','steps today','pasos hoy','今日步数')}</div></div>
  <div class="fw-card"><div class="fw-h"><span>${L('Активность','Activity','Actividad','活动')}</span></div><div class="fw-big"><span class="fw-val plain">${nf(burned)}</span><button type="button" class="fw-goal" onclick="foodBurnGoal()" aria-label="${L('Изменить цель','Change goal','Cambiar objetivo','修改目标')}">/ ${nf(bg)}</button></div><div class="fw-sub2">${L('ккал из тренировок','kcal from workouts','kcal de entrenos','训练消耗千卡')}</div></div></div>`;
