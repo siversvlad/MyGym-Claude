@@ -358,12 +358,65 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .mt.sel .mt-fg{stroke:var(--ok)}
 .mt.sel .mt-bg{stroke:color-mix(in srgb,var(--ok) 25%,transparent)}
 .mt.sel .mt-plus{background:var(--ok);color:#fff}
+
+/* 10.1: упражнения */
+.ex-open{flex:1;min-width:0;text-align:left;background:transparent;border-radius:0;padding:10px 6px 10px 12px;display:flex;align-items:center;gap:14px;min-height:92px}
+.ex-open:active{transform:none;background:var(--card2)}
+.ex-open .name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3;font-weight:700}
+.ex-open .name small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:3px}
+.exth{flex:none;position:relative;width:112px;height:80px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.exth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.exth .b{animation:exflip 2.4s ease-in-out infinite}
+.exth.ph{display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:26px}
+.ex-chk{flex:none;width:56px;align-self:stretch;background:transparent;border-radius:0;padding:0;display:grid;place-items:center}
+.ex-chk:active{transform:none}
+.ex-chk i{width:30px;height:30px;border-radius:9px;border:2px solid #c3cad6;background:transparent;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ex-chk i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:.15s}
+.ex-chk.on i{background:var(--ok);border-color:var(--ok)}
+.ex-chk.on i svg{opacity:1;transform:none}
+.sheet .ex-open,.sheet .ex-chk{border-bottom:1px solid var(--line)}
+.exvid{display:flex;gap:8px;margin:2px 0 6px}
+.exvid a{flex:1;text-align:center;padding:11px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;text-decoration:none}
+.exnote{font-size:12px;margin:0 0 8px}
+.exanim .b{animation:exflip 2.4s ease-in-out infinite}
+@keyframes exflip{0%,12%{opacity:0}45%,62%{opacity:1}95%,100%{opacity:0}}
+/* 10.1: профиль */
+.ph{padding:18px}
+.ph-top{display:flex;align-items:center;gap:14px}
+.ph-top h2{margin:0 0 2px;font-size:24px}
+.ph-ava{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800}
+.ph-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ph-stats div{background:var(--card2);border-radius:14px;padding:12px 6px;text-align:center}
+.ph-stats b{display:block;font-size:22px}
+.ph-stats small{color:var(--muted);font-size:12px}
+.card.collapsed{display:none}
+.ph-top{cursor:pointer}.ph-top>div:nth-child(2){flex:1;min-width:0}
+.ph-edit{flex:none;color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.ph-edit i{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:.2s}
+.ph-edit i.up{transform:rotate(-135deg);margin-top:3px}
+/* 10.1: режим подхода */
+.fx-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--card2);font-size:17px;display:grid;place-items:center;z-index:2}
+.fx-count{padding-top:10px;height:44px;line-height:34px}
+.fx-stage{position:relative}
+.fx-stage .exanim.small{max-width:300px}
+.fx-nav{position:absolute;top:50%;transform:translateY(-60%);width:42px;height:64px;padding:0;background:transparent;font-size:46px;line-height:1;color:var(--muted);display:grid;place-items:center}
+.fx-nav.l{left:-2px}.fx-nav.r{right:-2px}
+.fx-nav:active{transform:translateY(-60%);color:var(--accent)}
+.exvid a.yt{background:transparent;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.exvid a.yt svg{width:76px;height:54px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.exvid a.yt b{font-size:15px;letter-spacing:2px;color:var(--text,#17243a)}
+.exvid{justify-content:center;gap:22px}
+.ph-goal{margin-top:16px}
+.ph-goalrow{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.ph-goalrow.muted{font-size:12px;margin:6px 0 0}
+.ph-bar{height:12px;border-radius:8px;background:var(--card2);overflow:hidden}
+.ph-bar i{display:block;height:100%;border-radius:8px;background:var(--ok)}
+.ph-setgoal{margin-top:14px;width:100%;background:transparent;border:2px dashed var(--accent);color:var(--accent);font-weight:700;border-radius:14px}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
 <section id="nutrition" class="tab"><h2>Питание</h2><div id="foodApp"></div></section><section id="history" class="tab"><h2>История тренировок</h2><div id="historyItems"></div></section>
-<section id="profile" class="tab"><h2>Профиль спортсмена</h2><div class="card"><div class="row"><div class="field"><label>Имя</label><input id="pname" placeholder="Имя"></div><div class="field"><label>Пол</label><select id="psex"><option value="">Не указан</option><option value="m">Мужской</option><option value="f">Женский</option></select></div></div><div class="row"><div class="field"><label>Возраст, лет</label><input id="page" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1"></div><div class="field"><label>Рост, см</label><input id="pheight" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1"></div><div class="field"><label>Вес, кг</label><input id="pweight" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1" step=".1"></div></div><div class="field"><label>Интенсивность тренировки</label><select id="pintensity"><option value="3">Лёгкая</option><option value="4">Средняя</option><option value="5.5">Высокая</option></select></div><button class="primary" onclick="saveProfile()">Сохранить профиль</button><p class="muted">Калории оцениваются по весу, времени и условному MET (метаболический эквивалент нагрузки — показатель интенсивности физической активности). Это не измерение, а приблизительный общий расход, включая расход в покое.</p></div><div id="profileExtra"></div><div class="card"><h3>Настройки</h3><div class="field" style="margin-bottom:14px"><label for="mygymLanguage">Язык приложения</label><select id="mygymLanguage" onchange="mygymSetLanguage(this.value)" style="width:100%;max-width:290px"><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option></select></div><div class="actions"><button type="button" id="backgroundAudioToggle" class="rest-sound-switch" role="switch" aria-label="Звуковые сигналы отдыха" aria-checked="false" onclick="toggleBackgroundAudio()"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="rest-sound-label">Отдых между подходами</span></button></div></div><div class="card" id="bleCard"><h3>⌁ Bluetooth · <span data-ble-label="title">Фитнес-браслет</span></h3><p class="muted" data-ble-label="info">Подключение к устройствам, передающим пульс по стандартному BLE Heart Rate Service (0x180D). На iPhone в Safari недоступно.</p><div class="row between"><span data-ble-label="status">Статус</span><b id="bleStatus">Не подключён</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="device">Устройство</span><b id="bleDevice">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="pulse">Пульс</span><b id="bleHeart">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="avg">Средний пульс за тренировку</span><b id="bleAverage">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="max">Максимальный пульс</span><b id="bleMaximum">—</b></div><div class="actions" style="margin-top:14px"><button type="button" class="primary" id="bleConnect" onclick="mygymBleConnect()">Найти браслет</button><button type="button" id="bleDisconnect" onclick="mygymBleDisconnect()" disabled>Отключить</button></div><p class="muted" id="bleHelp" style="margin-bottom:0">При достаточных данных пульса калории оцениваются по пульсовой формуле; иначе по MET. Для силовых нагрузок погрешность может быть высокой.</p></div><div class="card"><h3>Резервная копия</h3><div class="actions"><button onclick="exportBackup()">Скачать JSON</button><button onclick="document.getElementById('importFile').click()">Восстановить JSON</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></div><p class="muted">Перед обновлением HTML сохраняйте резервную копию. Данные разных файлов или браузеров могут храниться отдельно.</p></div><div class="card"><details><summary style="cursor:pointer;font-weight:700;font-size:16px">О приложении</summary><div style="padding-top:12px"><p><b>MyGym — персональный дневник тренировок</b>, который помогает планировать занятия, отслеживать нагрузки и видеть свой прогресс.</p><p>Возможности приложения:</p><ul><li>Создание тренировок с разминкой, силовыми упражнениями, кардио и заминкой.</li><li>Добавление собственных упражнений.</li><li>Учёт подходов, повторений, рабочего веса и времени выполнения.</li><li>Таймер отдыха между подходами со звуковыми сигналами.</li><li>История тренировок и отслеживание результатов.</li><li>Примерный расчёт потраченных калорий.</li><li>Работа без интернета.</li><li>Хранение данных на устройстве с возможностью резервного копирования.</li></ul><p><b>MyGym — тренируйся, записывай, прогрессируй.</b></p><p class="muted">Версия 8.5</p></div></details></div></section>
-</main><nav class="tabs"><button class="active" data-tab="training" onclick="tab('training')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span></span></button><button class="" data-tab="library" onclick="tab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span></span></button><button class="" data-tab="nutrition" onclick="tab('nutrition')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-2-7-1.5-7 4.5C5 16 8 21 10 21c.8 0 1.2-.5 2-.5s1.2.5 2 .5c2 0 5-5 5-9.500 0-6-5-6.500-7-4.500zM12 7c0-2 1-3.500 3-4"/></svg><span></span></button><button class="" data-tab="history" onclick="tab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span></span></button><button class="" data-tab="profile" onclick="tab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg><span></span></button></nav><div class="restbar" id="restbar" role="timer"><div><small id="restLabel"></small><b id="restTime"></b></div><button onclick="adjustRest(-15)">−15</button><button onclick="adjustRest(15)">+15</button><button id="restSkip" onclick="skipRest()"></button><i id="restFill"></i></div><div id="focus"><div class="focus-panel"><button class="small wide" onclick="closeFocus()">✕</button><div id="focusRest"><div><small id="focusRestLabel"></small><b id="focusRestTime"></b></div><button onclick="adjustRest(15)">+15</button><button id="focusSkip" onclick="skipRest()"></button></div><div id="focusBody"></div></div></div><div id="toast" role="status" aria-live="polite"></div></nav>
+<section id="profile" class="tab"><div class="card ph" id="profileHero"></div><div class="card" id="profileEdit"><div class="row"><div class="field"><label>Имя</label><input id="pname" placeholder="Имя"></div><div class="field"><label>Пол</label><select id="psex"><option value="">Не указан</option><option value="m">Мужской</option><option value="f">Женский</option></select></div></div><div class="row"><div class="field"><label>Возраст, лет</label><input id="page" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1"></div><div class="field"><label>Рост, см</label><input id="pheight" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1"></div><div class="field"><label>Вес, кг</label><input id="pweight" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1" step=".1"></div></div><div class="field"><label>Целевой вес, кг</label><input id="pgoal" type="text" inputmode="none" readonly onclick="myNumOpen(this)" min="1" step=".1"></div><div class="field"><label>Интенсивность тренировки</label><select id="pintensity"><option value="3">Лёгкая</option><option value="4">Средняя</option><option value="5.5">Высокая</option></select></div><button class="primary" onclick="saveProfile()">Сохранить профиль</button><p class="muted">Калории оцениваются по весу, времени и условному MET (метаболический эквивалент нагрузки — показатель интенсивности физической активности). Это не измерение, а приблизительный общий расход, включая расход в покое.</p></div><div id="profileExtra"></div><div class="card"><h3>Настройки</h3><div class="field" style="margin-bottom:14px"><label for="mygymLanguage">Язык приложения</label><select id="mygymLanguage" onchange="mygymSetLanguage(this.value)" style="width:100%;max-width:290px"><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option></select></div><div class="actions"><button type="button" id="backgroundAudioToggle" class="rest-sound-switch" role="switch" aria-label="Звуковые сигналы отдыха" aria-checked="false" onclick="toggleBackgroundAudio()"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="rest-sound-label">Отдых между подходами</span></button></div></div><div class="card" id="bleCard"><h3>⌁ Bluetooth · <span data-ble-label="title">Фитнес-браслет</span></h3><p class="muted" data-ble-label="info">Подключение к устройствам, передающим пульс по стандартному BLE Heart Rate Service (0x180D). На iPhone в Safari недоступно.</p><div class="row between"><span data-ble-label="status">Статус</span><b id="bleStatus">Не подключён</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="device">Устройство</span><b id="bleDevice">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="pulse">Пульс</span><b id="bleHeart">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="avg">Средний пульс за тренировку</span><b id="bleAverage">—</b></div><div class="row between" style="margin-top:9px"><span data-ble-label="max">Максимальный пульс</span><b id="bleMaximum">—</b></div><div class="actions" style="margin-top:14px"><button type="button" class="primary" id="bleConnect" onclick="mygymBleConnect()">Найти браслет</button><button type="button" id="bleDisconnect" onclick="mygymBleDisconnect()" disabled>Отключить</button></div><p class="muted" id="bleHelp" style="margin-bottom:0">При достаточных данных пульса калории оцениваются по пульсовой формуле; иначе по MET. Для силовых нагрузок погрешность может быть высокой.</p></div><div class="card"><h3>Резервная копия</h3><div class="actions"><button onclick="exportBackup()">Скачать JSON</button><button onclick="document.getElementById('importFile').click()">Восстановить JSON</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></div><p class="muted">Перед обновлением HTML сохраняйте резервную копию. Данные разных файлов или браузеров могут храниться отдельно.</p></div><div class="card" id="aboutCard"></div></section>
+</main><nav class="tabs"><button class="active" data-tab="training" onclick="tab('training')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span></span></button><button class="" data-tab="library" onclick="tab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span></span></button><button class="" data-tab="nutrition" onclick="tab('nutrition')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-2-7-1.5-7 4.5C5 16 8 21 10 21c.8 0 1.2-.5 2-.5s1.2.5 2 .5c2 0 5-5 5-9.500 0-6-5-6.500-7-4.500zM12 7c0-2 1-3.500 3-4"/></svg><span></span></button><button class="" data-tab="history" onclick="tab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span></span></button><button class="" data-tab="profile" onclick="tab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg><span></span></button></nav><div class="restbar" id="restbar" role="timer"><div><small id="restLabel"></small><b id="restTime"></b></div><button onclick="adjustRest(-15)">−15</button><button onclick="adjustRest(15)">+15</button><button id="restSkip" onclick="skipRest()"></button><i id="restFill"></i></div><div id="focus"><div class="focus-panel"><button class="fx-close" onclick="closeFocus()" aria-label="Закрыть">✕</button><div id="focusRest"><div><small id="focusRestLabel"></small><b id="focusRestTime"></b></div><button onclick="adjustRest(15)">+15</button><button id="focusSkip" onclick="skipRest()"></button></div><div id="focusBody"></div></div></div><div id="toast" role="status" aria-live="polite"></div></nav>
 <div class="overlay" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="row between"><h2 id="pickerTitle">Выбрать упражнения</h2><button onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
 <script>
 function mgAnimButton(){return ""}</script><script>
@@ -744,7 +797,7 @@ function loadProfile(){let p=state.profile;for(let [id,k] of [['pname','name'],[
 async function exportBackup() {
   const filename = 'mygym-backup-v6.json';
   const json = JSON.stringify(
-    {...state, backupVersion: 6}, null, 2
+    {...state, settings: mgSettingsGet(), backupVersion: 6}, null, 2
   );
   const file = new File(
     [json], filename,
@@ -775,7 +828,7 @@ async function exportBackup() {
     }
   }
 }
-function importBackup(ev){let file=ev.target.files[0];if(!file)return;file.text().then(s=>{let d=JSON.parse(s);if(!Array.isArray(d.ex)||!Array.isArray(d.history))throw Error('Неверный формат');if(!confirm('Заменить текущие данные резервной копией?'))return;const food=d.food?{days:{},custom:[],goals:[2275,150,75,250,30,2000],...d.food}:state.food;const weights=d.weights||state.weights||[];state={...d,food,weights,ex:d.ex.map(e=>({...e,phase:e.phase||'main',kind:e.kind||'strength'})),history:d.history,favorites:d.favorites||[],custom:d.custom||[],customKinds:d.customKinds||{},profile:d.profile||{},startedAt:null,elapsed:0};foodSelectedKey=null;save();mgRefreshAll();loadProfile();alert('Данные восстановлены')}).catch(e=>alert('Не удалось импортировать: '+e.message));ev.target.value=''}
+function importBackup(ev){let file=ev.target.files[0];if(!file)return;file.text().then(s=>{let d=JSON.parse(s);if(!Array.isArray(d.ex)||!Array.isArray(d.history))throw Error('Неверный формат');if(!confirm('Заменить текущие данные резервной копией?'))return;const food=d.food?{days:{},custom:[],goals:[2275,150,75,250,30,2000],...d.food}:state.food;const weights=d.weights||state.weights||[];state={...d,food,weights,ex:d.ex.map(e=>({...e,phase:e.phase||'main',kind:e.kind||'strength'})),history:d.history,favorites:d.favorites||[],custom:d.custom||[],customKinds:d.customKinds||{},profile:d.profile||{},startedAt:null,elapsed:0};mgSettingsSet(d.settings);foodSelectedKey=null;save();mgRefreshAll();loadProfile();alert('Данные восстановлены')}).catch(e=>alert('Не удалось импортировать: '+e.message));ev.target.value=''}
 
 /* ===== MyGym 9.0: интерфейс ===== */
 const $id=id=>document.getElementById(id);
@@ -999,7 +1052,9 @@ function filtered(f,q){
 function exerciseTap(item,phase){
  const selected=selectedExercise(item.name),n=esc(JSON.stringify(item.name)),title=exName(item.name),letter=(title.split('·').pop().trim()[0]||'•').toUpperCase();
  const tid=exId(item.name);
- return `<button type="button" class="tap-ex ${selected?'selected':''}" aria-pressed="${selected}" onclick="toggleExercise(${n},'${phase}')">${tid?`<span class="ava img"><img src="ex/${tid}_0.webp" alt="" loading="lazy" decoding="async"></span>`:`<span class="ava">${esc(letter)}</span>`}<span class="name">${esc(title)}<small>${esc(groupLabel(item.group))}</small></span><span class="mark">${selected?'✓':'+'}</span></button>`;
+ const th=tid?`<span class="exth"><img src="ex/${tid}_0.webp" alt="" loading="lazy" decoding="async"><img class="b" src="ex/${tid}_1.webp" alt="" loading="lazy" decoding="async"></span>`:`<span class="exth ph">${esc(letter)}</span>`;
+ const lab=mgText('Выбрать упражнение','Select exercise','Elegir ejercicio','选择动作');
+ return `<button type="button" class="ex-open" onclick="exerciseInfo(${n})" aria-label="${mgText('Техника и анимация','Technique and animation','Técnica y animación','技术与动画')}: ${esc(title)}">${th}<span class="name">${esc(title)}<small>${esc(groupLabel(item.group))}</small></span></button><button type="button" class="ex-chk ${selected?'on':''}" role="checkbox" aria-checked="${selected}" aria-label="${lab}: ${esc(title)}" onclick="toggleExercise(${n},'${phase}')"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
 }
 function infoButton(n){return `<button class="fav" aria-label="${mgText('Техника и история','Technique and history','Técnica e historial','技术与记录')}" onclick="exerciseInfo(${esc(JSON.stringify(n))})"><span class="info">i</span></button>`}
 function moreButton(total,limit,handler){return total>limit?`<button class="ghost wide" onclick="${handler}()">${mgText('Показать ещё','Show more','Mostrar más','显示更多')} (${total-limit})</button>`:''}
@@ -1009,7 +1064,7 @@ function renderLibrary(){
  equipChips('equip');
  const q=$id('search').value||'',key=filter+'|'+equipFilter+'|'+q;if(key!==libraryKey){libraryKey=key;libraryLimit=60}
  const all=filtered(filter,q);
- $id('catalogItems').innerHTML=all.length?`<div class="list">${all.slice(0,libraryLimit).map(x=>{const on=state.favorites.includes(x.name);return `<div class="catalog-row">${exerciseTap(x,phaseFor(x.name))}${infoButton(x.name)}<button class="fav ${on?'on':''}" aria-label="${mgText('Избранное','Favourite','Favorito','收藏')}" aria-pressed="${on}" onclick="favorite(${esc(JSON.stringify(x.name))})">${on?'★':'☆'}</button></div>`}).join('')}</div>${moreButton(all.length,libraryLimit,'moreLibrary')}`:noResults();
+ $id('catalogItems').innerHTML=all.length?`<div class="list">${all.slice(0,libraryLimit).map(x=>{const on=state.favorites.includes(x.name);return `<div class="catalog-row">${exerciseTap(x,phaseFor(x.name))}<button class="fav ${on?'on':''}" aria-label="${mgText('Избранное','Favourite','Favorito','收藏')}" aria-pressed="${on}" onclick="favorite(${esc(JSON.stringify(x.name))})">${on?'★':'☆'}</button></div>`}).join('')}</div>${moreButton(all.length,libraryLimit,'moreLibrary')}`:noResults();
 }
 function moreLibrary(){libraryLimit+=60;renderLibrary()}
 function renderPicker(){
@@ -1017,7 +1072,7 @@ function renderPicker(){
  equipChips('modalEquip');
  const q=$id('modalSearch').value||'',key=modalFilter+'|'+equipFilter+'|'+q;if(key!==pickerKey){pickerKey=key;pickerLimit=60}
  const all=filtered(modalFilter,q);
- $id('modalItems').innerHTML=(all.slice(0,pickerLimit).map(x=>`<div class="catalog-row">${exerciseTap(x,targetPhase)}${infoButton(x.name)}</div>`).join('')||noResults())+moreButton(all.length,pickerLimit,'morePicker');
+ $id('modalItems').innerHTML=(all.slice(0,pickerLimit).map(x=>`<div class="catalog-row">${exerciseTap(x,targetPhase)}</div>`).join('')||noResults())+moreButton(all.length,pickerLimit,'morePicker');
 }
 function morePicker(){pickerLimit+=60;renderPicker()}
 function addCustom(){openPicker('main');addCustomFromPicker();$id('customExerciseForm')?.scrollIntoView()}
@@ -1140,6 +1195,7 @@ async function applyCalorieGoal(){
  fd().goals[0]=kcal;save();toast(mgText('Цель обновлена','Goal updated','Objetivo actualizado','目标已更新'));
 }
 function renderProfileExtra(){
+ renderProfileHero();renderAbout();
  const box=$id('profileExtra');if(!box)return;
  const p=state.profile,w=num(p.weight),h=num(p.height)/100,bmi=w&&h&&num(p.age)>=18?w/(h*h):null,kcal=calorieEstimate(),act=num(p.activity)||1.375;
  const themes=[['auto',mgText('Авто','Auto','Auto','自动')],['light',mgText('Светлая','Light','Claro','浅色')],['dark',mgText('Тёмная','Dark','Oscuro','深色')]];
@@ -1149,9 +1205,47 @@ function renderProfileExtra(){
 }
 function saveProfile(){
  const v=id=>$id(id).value;
- state.profile={...state.profile,name:v('pname'),sex:v('psex'),age:v('page'),height:v('pheight'),weight:v('pweight'),intensity:v('pintensity')};
+ state.profile={...state.profile,name:v('pname'),sex:v('psex'),age:v('page'),height:v('pheight'),weight:v('pweight'),intensity:v('pintensity'),goal:v('pgoal')};
  if(v('pweight')&&num(v('pweight'))!==num(state.weights?.[state.weights.length-1]?.kg))logWeight(v('pweight'));
- save();renderProfileExtra();renderHeader();toast(mgText('Профиль сохранён','Profile saved','Perfil guardado','个人资料已保存'));
+ profileOpen=false;save();renderProfileExtra();renderHeader();toast(mgText('Профиль сохранён','Profile saved','Perfil guardado','个人资料已保存'));
+}
+
+
+/* ---------- 10.1: профиль ---------- */
+const APP_VERSION='10.1';
+let profileOpen=false,profileInit=false;
+function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
+function renderProfileHero(){
+ if(!profileInit){profileInit=true;const q=state.profile||{};profileOpen=!(q.name||q.weight)}
+ const box=$id('profileHero');if(!box)return;
+ const p=state.profile||{},name=(p.name||'').trim(),w=num(p.weight),h=num(p.height),a=num(p.age);
+ const parts=[a?a+' '+mgText('лет','y.o.','años','岁'):'',h?h+' '+mgText('см','cm','cm','厘米'):'',w?nf(w,1)+' '+mgText('кг','kg','kg','公斤'):''].filter(Boolean);
+ const goal=num(p.goal),ws=state.weights||[],start=ws.length?num(ws[0].kg):w;
+ let prog='';
+ if(goal&&w){const tot=Math.abs(start-goal),done=Math.abs(start-w)*(((start-w)*(start-goal))>=0?1:-1),pc=tot<0.05?(Math.abs(w-goal)<0.05?100:0):Math.max(0,Math.min(100,Math.round(done/tot*100))),left=Math.abs(w-goal);
+  prog=`<div class="ph-goal"><div class="ph-goalrow"><span>${nf(w,1)} ${mgText('кг','kg','kg','公斤')} → <b>${nf(goal,1)}</b></span><span class="muted">${left<0.05?mgText('Цель достигнута 🎉','Goal reached 🎉'):mgText('осталось','left')+' '+nf(left,1)+' '+mgText('кг','kg')}</span></div><div class="ph-bar"><i style="width:${pc}%"></i></div><div class="ph-goalrow muted"><span>${mgText('Старт','Start')} ${nf(start,1)}</span><span>${pc}%</span></div></div>`}
+ else prog=`<button class="ph-setgoal" onclick="profileToggle()">+ ${mgText('Поставить цель по весу','Set a weight goal')}</button>`;
+ const days=Object.keys(fd().days||{}).filter(k=>(fd().days[k].items||[]).length).length;
+ box.innerHTML=`<div class="ph-top" onclick="profileToggle()" role="button" tabindex="0"><div class="ph-ava">${esc((name[0]||'M').toUpperCase())}</div><div><h2>${esc(name||mgText('Спортсмен','Athlete','Deportista','运动员'))}</h2><div class="muted">${esc(parts.join(' · ')||mgText('Заполните данные ниже','Fill in your details below','Completa tus datos abajo','请在下方填写资料'))}</div></div><span class="ph-edit">${mgText('Изменить','Edit','Editar','编辑')} <i class="${profileOpen?'up':''}"></i></span></div>
+ <div class="ph-stats"><div><b>${state.history.length}</b><small>${mgText('тренировок','workouts','entrenos','训练')}</small></div><div><b>${days}</b><small>${mgText('дней питания','food days','días de dieta','饮食天数')}</small></div><div><b>${(state.weights||[]).length}</b><small>${mgText('замеров веса','weigh-ins','pesajes','体重记录')}</small></div></div>${prog}`;
+ const gi=$id('pgoal');if(gi)gi.value=p.goal||'';
+ const pe=$id('profileEdit');if(pe)pe.classList.toggle('collapsed',!profileOpen);
+ const ble=$id('bleCard');if(ble)ble.style.display=navigator.bluetooth?'':'none';
+}
+const T2=(ru,en)=>mgText(ru,en,en,en);
+function renderAbout(){
+ const box=$id('aboutCard');if(!box)return;
+ const L=[
+  [T2('Тренировки: разминка, силовые, кардио и заминка; подходы, повторы, вес и время.','Workouts: warm-up, strength, cardio and cool-down; sets, reps, weight and time.')],
+  [T2('Каталог упражнений с анимацией, мышцами, пошаговой техникой и ссылкой на видео.','Exercise library with animation, muscles, step-by-step technique and video links.')],
+  [T2('Таймер отдыха между подходами со звуковыми сигналами.','Rest timer with sound alerts.')],
+  [T2('История тренировок, рекорды и графики прогресса.','Workout history, records and progress charts.')],
+  [T2('Дневник питания: приёмы пищи, калории, белки, жиры, углеводы, клетчатка, вода, шаги и активность.','Nutrition diary: meals, calories, protein, fat, carbs, fibre, water, steps and activity.')],
+  [T2('Большая база продуктов, ввод голосом, распознавание этикеток и штрихкодов.','Large food database, voice input, label and barcode scanning.')],
+  [T2('Примерный расчёт потраченных калорий.','Estimated calories burned.')],
+  [T2('Работа без интернета (кроме распознавания этикеток, штрихкодов и видео).','Works offline (except label, barcode scanning and videos).')],
+  [T2('Данные хранятся на устройстве, есть резервная копия.','Data stays on your device, with backup.')]];
+ box.innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">${mgText('О приложении','About the app','Acerca de la aplicación','关于应用')}</summary><div style="padding-top:12px"><p><b>${T2('MyGym — персональный дневник тренировок и питания','MyGym — your personal workout and nutrition diary')}</b>${T2(', который помогает планировать занятия, следить за нагрузками и питанием и видеть свой прогресс.',', helping you plan workouts, track loads and food, and see your progress.')}</p><p>${T2('Возможности приложения:','App features:')}</p><ul>${L.map(x=>`<li>${x[0]}</li>`).join('')}</ul><p><b>${T2('MyGym — тренируйся, питайся, записывай, прогрессируй.','MyGym — train, eat well, log, progress.')}</b></p><p class="muted">${T2('Версия','Version')} ${APP_VERSION}</p></div></details>`;
 }
 
 /* ---------- 9.1: оборудование ---------- */
@@ -1205,11 +1299,17 @@ const MUSCLES={abdominals:['Пресс','Abs','Abdomen','腹肌'],abductors:['О
 const exId=n=>typeof EXMAP!=='undefined'?EXMAP[n]:null;
 const exData=n=>{const id=exId(n);return id&&typeof EXINFO!=='undefined'?EXINFO[id]:null};
 function exAnim(name,cls=''){const id=exId(name);return id?`<div class="exanim ${cls}"><img src="ex/${id}_0.webp" alt="" decoding="async"><img class="b" src="ex/${id}_1.webp" alt="" decoding="async"></div>`:''}
+function exVideoLinks(name){
+ const id=exId(name),en=(id||name).replace(/_\d*$/,'').replace(/[_-]+/g,' ').trim();
+ const ru=exName(name)+' '+mgText('техника выполнения','proper form','técnica correcta','正确姿势');
+ const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+ return `<div class="exvid"><a class="yt" href="${yt(ru)}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12" fill="#f00"/><path d="M27 14l20 10-20 10z" fill="#fff"/></svg><b>&nbsp;</b></a><a class="yt" href="${yt(en+' exercise proper form')}" target="_blank" rel="noopener" aria-label="YouTube English"><svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12" fill="#f00"/><path d="M27 14l20 10-20 10z" fill="#fff"/></svg><b>ENG</b></a></div><p class="muted exnote">${mgText('Видео откроется на YouTube (нужен интернет).','Opens YouTube (internet needed).','Se abre YouTube (requiere internet).','将打开 YouTube（需联网）。')}</p>`;
+}
 function exerciseInfo(name){
  const tech=techFor(name),data=exData(name),sessions=[];
  for(const h of state.history){const e=(h.ex||[]).find(x=>x.name===name&&doneSets(x).length);if(e)sessions.push({h,e});if(sessions.length>=5)break}
  const rec=recordsFrom(state.history).find(r=>r.name===name);
- dialog({title:exName(name),ok:mgText('Закрыть','Close','Cerrar','关闭'),html:`${exAnim(name)}<p class="muted">${esc(groupLabel(groupOf(name)))}</p>${data?`<p><b>${mgText('Основные мышцы','Main muscles','Músculos principales','主要肌群')}:</b> ${data.m.map(k=>mgText(...(MUSCLES[k]||[k,k,k,k]))).join(', ')}</p>${data.s.length?`<p><b>${mgText('Дополнительно','Also works','También trabaja','辅助肌群')}:</b> ${data.s.map(k=>mgText(...(MUSCLES[k]||[k,k,k,k]))).join(', ')}</p>`:''}<ol class="steps">${(mygymLang==='ru'?data.ru:data.en).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${mygymLang==='ru'||mygymLang==='en'?'':`<p class="muted">${mgText('','','Los pasos están en inglés.','步骤为英文。')}</p>`}<p class="muted">${mgText('Если больно — остановитесь.','Stop if it hurts.','Para si duele.','如有疼痛请停止。')}</p>`:tech?`<p><b>${mgText('Мышцы','Muscles','Músculos','目标肌群')}:</b> ${mgText(...tech.m)}</p><p>${mgText(...tech.t)}</p><p class="muted">${mgText('Общая подсказка. Если больно — остановитесь.','General cue. Stop if it hurts.','Consejo general. Para si duele.','通用提示，如有疼痛请停止。')}</p>`:`<p class="muted">${mgText('Подсказки по технике для этого упражнения пока нет.','No technique tip for this exercise yet.','Aún no hay consejo técnico.','暂无该动作的技术提示。')}</p>`}${rec?sparkline(rec.points):''}${sessions.map(({h,e})=>`<div class="exrow"><span>${new Date(h.date).toLocaleDateString(mgLocale(),{day:'numeric',month:'short'})}</span><span>${doneSets(e).map(s=>esc(isStrength(e)?`${nf(s.kg,2)}×${num(s.reps)}`:historySetText(e,s))).join(', ')}</span></div>`).join('')}`});
+ dialog({title:exName(name),ok:mgText('Закрыть','Close','Cerrar','关闭'),html:`${exAnim(name)}${exVideoLinks(name)}<p class="muted">${esc(groupLabel(groupOf(name)))}</p>${data?`<p><b>${mgText('Основные мышцы','Main muscles','Músculos principales','主要肌群')}:</b> ${data.m.map(k=>mgText(...(MUSCLES[k]||[k,k,k,k]))).join(', ')}</p>${data.s.length?`<p><b>${mgText('Дополнительно','Also works','También trabaja','辅助肌群')}:</b> ${data.s.map(k=>mgText(...(MUSCLES[k]||[k,k,k,k]))).join(', ')}</p>`:''}<ol class="steps">${(mygymLang==='ru'?data.ru:data.en).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${mygymLang==='ru'||mygymLang==='en'?'':`<p class="muted">${mgText('','','Los pasos están en inglés.','步骤为英文。')}</p>`}<p class="muted">${mgText('Если больно — остановитесь.','Stop if it hurts.','Para si duele.','如有疼痛请停止。')}</p>`:tech?`<p><b>${mgText('Мышцы','Muscles','Músculos','目标肌群')}:</b> ${mgText(...tech.m)}</p><p>${mgText(...tech.t)}</p><p class="muted">${mgText('Общая подсказка. Если больно — остановитесь.','General cue. Stop if it hurts.','Consejo general. Para si duele.','通用提示，如有疼痛请停止。')}</p>`:`<p class="muted">${mgText('Подсказки по технике для этого упражнения пока нет.','No technique tip for this exercise yet.','Aún no hay consejo técnico.','暂无该动作的技术提示。')}</p>`}${rec?sparkline(rec.points):''}${sessions.map(({h,e})=>`<div class="exrow"><span>${new Date(h.date).toLocaleDateString(mgLocale(),{day:'numeric',month:'short'})}</span><span>${doneSets(e).map(s=>esc(isStrength(e)?`${nf(s.kg,2)}×${num(s.reps)}`:historySetText(e,s))).join(', ')}</span></div>`).join('')}`});
 }
 
 /* ---------- 9.1: быстрые шаги на цифровой клавиатуре ---------- */
@@ -1241,7 +1341,7 @@ function renderFocus(){
  let next='';
  if(s){const after=e.sets.slice(j+1).find(v=>!v.done),other=!after&&nextOpen(state.ex.indexOf(e)+1);next=after?describe(e,after):other&&other!==e?exName(other.name):''}
  const prev=previousSets(e.name)[j];
- box.innerHTML=`<div class="row between"><button class="small" onclick="focusMove(-1)" aria-label="${mgText('Предыдущее','Previous','Anterior','上一个')}">‹</button><span class="muted">${state.ex.indexOf(e)+1} / ${state.ex.length}</span><button class="small" onclick="focusMove(1)" aria-label="${mgText('Следующее','Next','Siguiente','下一个')}">›</button></div>${exAnim(e.name,'small')}<h2>${esc(exName(e.name))}</h2>${s?`<p class="muted">${mgText('Подход','Set','Serie','组')} ${j+1} / ${e.sets.length}${prev&&kind==='strength'?` · ${mgText('было','previous','anterior','上次')} ${nf(prev.kg,2)}×${num(prev.reps)}`:''}</p>${kind==='strength'?stepper('kg',U.kg(),2.5)+stepper('reps',mgText('Повторы','Reps','Repeticiones','次数'),1):stepper('minutes',U.min(),1)}<button class="primary wide big" onclick="focusDone()">✓ ${mgText('Выполнено','Done','Hecho','完成')}</button>${next?`<p class="muted">${mgText('Дальше','Next','Siguiente','下一组')}: ${esc(next)}</p>`:''}`:`<div class="empty"><b>✓ ${mgText('Все подходы выполнены','All sets done','Series completadas','全部完成')}</b></div>${nextOpen()?`<button class="primary wide big" onclick="focusEx=nextOpen();renderFocus()">${mgText('Следующее упражнение','Next exercise','Siguiente ejercicio','下一个动作')}</button>`:`<button class="primary wide big" onclick="closeFocus()">${mgText('К тренировке','Back to workout','Volver','返回训练')}</button>`}`}`;
+ box.innerHTML=`<div class="fx-count muted">${state.ex.indexOf(e)+1} / ${state.ex.length}</div><div class="fx-stage"><button class="fx-nav l" onclick="focusMove(-1)" aria-label="${mgText('Предыдущее','Previous','Anterior','上一个')}">‹</button>${exAnim(e.name,'small')}<button class="fx-nav r" onclick="focusMove(1)" aria-label="${mgText('Следующее','Next','Siguiente','下一个')}">›</button></div><h2>${esc(exName(e.name))}</h2>${s?`<p class="muted">${mgText('Подход','Set','Serie','组')} ${j+1} / ${e.sets.length}${prev&&kind==='strength'?` · ${mgText('было','previous','anterior','上次')} ${nf(prev.kg,2)}×${num(prev.reps)}`:''}</p>${kind==='strength'?stepper('kg',U.kg(),2.5)+stepper('reps',mgText('Повторы','Reps','Repeticiones','次数'),1):stepper('minutes',U.min(),1)}<button class="primary wide big" onclick="focusDone()">✓ ${mgText('Выполнено','Done','Hecho','完成')}</button>${next?`<p class="muted">${mgText('Дальше','Next','Siguiente','下一组')}: ${esc(next)}</p>`:''}`:`<div class="empty"><b>✓ ${mgText('Все подходы выполнены','All sets done','Series completadas','全部完成')}</b></div>${nextOpen()?`<button class="primary wide big" onclick="focusEx=nextOpen();renderFocus()">${mgText('Следующее упражнение','Next exercise','Siguiente ejercicio','下一个动作')}</button>`:`<button class="primary wide big" onclick="closeFocus()">${mgText('К тренировке','Back to workout','Volver','返回训练')}</button>`}`}`;
 }
 
 /* ---------- 9.1: периоды, вес тела ---------- */
@@ -1757,6 +1857,22 @@ function foodSelect(key){
  if(search&&found)search.value=foodDisplayName(found.food[0]);foodOptions();
 }
 try{const c=localStorage.getItem('mygym-foodcat');if(c)foodCategory=c}catch(e){}
+
+/* 10.1: свайп в режиме подхода */
+(function(){let x0=0,y0=0,t0=0;const el=document.getElementById('focus');if(!el)return;
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+ el.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Date.now()-t0>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;if(e.target.closest&&e.target.closest('input,#focusRest'))return;if(state.ex.length>1)focusMove(dx<0?1:-1)},{passive:true});
+})();
+
+/* 10.1: настройки в резервной копии */
+const MG_SETTING_KEYS=['mygym-theme','mygym-ui-language','mygym-bg-audio','mygym-foodcat'];
+function mgSettingsGet(){const o={};try{for(const k of MG_SETTING_KEYS){const v=localStorage.getItem(k);if(v!==null)o[k]=v}}catch(e){}return o}
+function mgSettingsSet(o){
+ try{delete state.settings}catch(e){}
+ if(!o||typeof o!=='object')return;let changed=false;
+ try{for(const k of MG_SETTING_KEYS){if(typeof o[k]==='string'&&localStorage.getItem(k)!==o[k]){localStorage.setItem(k,o[k]);changed=true}}}catch(e){}
+ if(changed)setTimeout(()=>location.reload(),700);
+}
 
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
