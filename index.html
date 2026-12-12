@@ -491,16 +491,14 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 [data-style=sport][data-theme=dark] .fw-acts3 button{background:#2a2e38}
 [data-style=sport][data-theme=dark] .fw-acts3 button:first-child{background:#e5162b}
 [data-style=sport][data-theme=dark] .mt-plus{background:#f2f3f5;color:#12141a}
-[data-style=sport] .fw-two .fw-card{background:linear-gradient(145deg,#232630,#101116);color:#fff;border:1px solid #ffffff12}
-[data-style=sport] .fw-two .fw-h{color:#aab0bd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-[data-style=sport] .fw-two .fw-val{border:0;background:none;color:#fff;padding:0;font-size:30px;line-height:1.1}
+[data-style=sport] .fw-two .fw-card{background:var(--card);color:var(--text);border:4.5px solid #e5162b;box-shadow:none;padding:12px 14px}
+[data-style=sport] .fw-two .fw-h{color:var(--text);font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+[data-style=sport] .fw-two .fw-val{border:0;background:none;color:#e5162b;padding:0;font-size:26px;line-height:1.1}
 [data-style=sport] .fw-two .fw-val.plain{padding:0}
-[data-style=sport] .fw-two .fw-goal{border-color:#e5162b;background:#e5162b24;color:#ff5a68;font-size:14px;padding:3px 8px}
-[data-style=sport] .fw-two .fw-sub2{color:#aab0bd;margin-top:10px}
-[data-style=sport] .fw-two .fw-big{gap:8px}
-[data-style=sport] .fw-two .fw-val{font-size:26px}
+[data-style=sport] .fw-two .fw-goal{border:1.5px dashed var(--text);background:transparent;color:var(--text);font-size:13px;padding:2px 7px;flex:none}
+[data-style=sport] .fw-two .fw-sub2{color:var(--muted);margin-top:10px}
 [data-style=sport] .fw-two .fw-big{gap:6px}
-[data-style=sport] .fw-two .fw-goal{font-size:13px;padding:2px 7px;flex:none}
+[data-style=sport][data-theme=dark] .fw-two .fw-card{background:var(--card)}
 </style><script src="exinfo.js"></script><script src="fooddata.js"></script><script>try{var t=localStorage.getItem("mygym-theme")||"auto";document.documentElement.dataset.theme=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script></head><body><main><header><div><div class="muted" id="pageSub"></div><h1 id="pageTitle">MyGym</h1></div><span class="tag" id="saved"></span></header>
 <section id="training" class="tab active"><div class="card" id="weekCard"></div><div class="card hero"><div class="muted" id="clockLabel"></div><div class="timer" id="clock">00:00:00</div><div id="liveStats"></div><button id="start" class="primary" onclick="startWorkout()">Начать тренировку</button><button id="finish" onclick="finishWorkout()" style="display:none">Завершить</button><div id="workoutNotice" class="muted" aria-live="polite"></div></div><div id="workout"></div></section>
 <section id="library" class="tab"><div class="sticky"><input id="search" class="searchbox" placeholder="Поиск упражнения..." oninput="renderLibrary()"><div class="chips" id="filters"></div><div class="chips" id="equip"></div></div><div id="catalogItems"></div><button class="wide" onclick="addCustom()">＋ Своё упражнение</button></section>
@@ -1305,7 +1303,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.5';
+const APP_VERSION='10.6';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
