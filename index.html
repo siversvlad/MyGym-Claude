@@ -463,13 +463,12 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 [data-style=nordic] .mtl-s.live::before{border-top-color:var(--ok)}[data-style=nordic] .mtl-s.live b,[data-style=nordic] .mtl-n.now small{color:var(--ok)}
 [data-style=nordic] .mtl-n.now i{border-color:var(--ok)}
 /* Спорт: чёрный, красный, белый — питание в одном стиле с вкладкой «Тренировка» */
-[data-style=sport] .fw-main{background:linear-gradient(145deg,#232630,#101116);color:#fff;border:1px solid #ffffff12}
-[data-style=sport] .fw-main .muted,[data-style=sport] .fw-main small,[data-style=sport] .fw-main .wr-l,[data-style=sport] .fw-main .g-mid small,[data-style=sport] .fw-main .g-side small{color:#aab0bd}
+[data-style=sport] .fw-main{background:var(--card);color:var(--text);border:1px solid var(--line)}
 [data-style=sport] .fw-main .g-fg{stroke:#e5162b}
-[data-style=sport] .fw-main .g-bg,[data-style=sport] .fw-main .wr-bg{stroke:#ffffff1f}
-[data-style=sport] .fw-main .wr-fg{stroke:#fff!important}
-[data-style=sport] .fw-main .g-side b,[data-style=sport] .fw-main .g-mid strong,[data-style=sport] .fw-main .wr-c b{color:#fff}
-[data-style=sport] .fw-main button{color:#fff}
+[data-style=sport] .fw-main .g-fg.over{stroke:#e5162b}
+[data-style=sport] .fw-main .g-bg,[data-style=sport] .fw-main .wr-bg{stroke:var(--card2)}
+[data-style=sport] .fw-main .wr-fg{stroke:var(--text)!important}
+[data-style=sport] .fw-main .g-mid strong{font-size:56px}
 [data-style=sport] .fw-card{border-radius:20px}
 [data-style=sport] .wt-bar i,[data-style=sport] .ph-bar i{background:#e5162b}
 [data-style=sport] .wt-add{background:#e5162b;box-shadow:0 4px 14px rgba(229,22,43,.32)}
@@ -486,7 +485,6 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 [data-style=sport] .mtl-n.now i{border-color:#e5162b}
 [data-style=sport] .ex-chk.on i{background:#e5162b;border-color:#e5162b}
 [data-style=sport] .ph-ava{background:#12141a}
-[data-style=sport][data-theme=dark] .fw-main{border-color:#ffffff1a}
 [data-style=sport][data-theme=dark] .mt.sel{background:#3a171d}
 [data-style=sport][data-theme=dark] .fw-acts3 button{background:#2a2e38}
 [data-style=sport][data-theme=dark] .fw-acts3 button:first-child{background:#e5162b}
@@ -1303,7 +1301,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.6';
+const APP_VERSION='10.7';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
