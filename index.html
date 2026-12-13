@@ -425,6 +425,10 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .mtl-s b{position:relative;font-size:11.5px;line-height:14px;margin-top:0;padding:0 3px;background:var(--card);height:14px;color:var(--muted)}
 .mtl-s.live::before{border-top:2px dashed var(--ok)}.mtl-s.live b{color:var(--ok)}
 .mt-dot{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--card)}
+/* 10.8 */
+.mg-dialog-panel.kb{padding-bottom:50vh}
+.fe-name{cursor:pointer}.fe-pen{font-style:normal;font-size:12px;color:var(--muted);margin-left:2px}
+.lgrid>.lf{min-width:0}.lf input{width:100%;box-sizing:border-box;min-width:0}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1208,7 +1212,7 @@ const todayKey=()=>dayKey(new Date());
 function mealLabel(m){return {'Завтрак':mgText('Завтрак','Breakfast','Desayuno','早餐'),'Обед':mgText('Обед','Lunch','Almuerzo','午餐'),'Ужин':mgText('Ужин','Dinner','Cena','晚餐'),'Перекус':mgText('Перекус','Snack','Merienda','加餐')}[m]}
 function shiftDay(key,n){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d)}
 function foodShiftDate(n){foodDate=shiftDay(foodDate,n);renderFood()}
-function foodMealList(m){return foodDay().items.map((x,i)=>x.meal===m?`<div class="food-entry"><span>${esc(foodDisplayName(x.name))}<small>${nf(x.values[0]*x.qty/100)} ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(x.values[1]*x.qty/100,1)} · ${mgText('Ж','F','G','脂')} ${nf(x.values[2]*x.qty/100,1)} · ${mgText('У','C','C','碳')} ${nf(x.values[3]*x.qty/100,1)}</small></span><input class="grams" type="text" inputmode="none" readonly data-step="10" aria-label="${mgText('Граммы','Grams','Gramos','克')}" onclick="myNumOpen(this)" value="${num(x.qty)}" onchange="foodSetEntryQty(${i},this.value)"><small>${U.g()}</small><button type="button" aria-label="${mgText('Удалить','Delete','Eliminar','删除')}" onclick="foodRemoveEntry(${i})">×</button></div>`:'').join('')}
+function foodMealList(m){return foodDay().items.map((x,i)=>x.meal===m?`<div class="food-entry"><span class="fe-name" role="button" tabindex="0" onclick="foodEditEntry(${i})" aria-label="${mgText('Изменить','Edit','Editar','编辑')}">${esc(foodDisplayName(x.name))} <em class="fe-pen">✎</em><small>${nf(x.values[0]*x.qty/100)} ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(x.values[1]*x.qty/100,1)} · ${mgText('Ж','F','G','脂')} ${nf(x.values[2]*x.qty/100,1)} · ${mgText('У','C','C','碳')} ${nf(x.values[3]*x.qty/100,1)}</small></span><input class="grams" type="text" inputmode="none" readonly data-step="10" aria-label="${mgText('Граммы','Grams','Gramos','克')}" onclick="myNumOpen(this)" value="${num(x.qty)}" onchange="foodSetEntryQty(${i},this.value)"><small>${U.g()}</small><button type="button" aria-label="${mgText('Удалить','Delete','Eliminar','删除')}" onclick="foodRemoveEntry(${i})">×</button></div>`:'').join('')}
 function foodRemoveEntry(i){foodDay().items.splice(i,1);save();renderFood()}
 function yesterdayItems(m){return (fd().days[shiftDay(foodDate,-1)]?.items||[]).filter(x=>x.meal===m)}
 function foodRecentNames(){
@@ -1301,7 +1305,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.7';
+const APP_VERSION='10.8';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1375,6 +1379,32 @@ function foodTimelineTick(){
  const d=foodDay(),tmp=document.createElement('div');tmp.innerHTML=foodTimelineHtml(d);const n=tmp.firstElementChild;if(n)b.replaceWith(n);
 }
 setInterval(foodTimelineTick,20000);
+
+
+/* ---------- 10.8: правка записи и клавиатура в окнах ---------- */
+function feCollect(){const v=id=>document.getElementById(id).value;return{name:v('feName'),G:v('feG'),K:v('feK'),P:v('feP'),F:v('feF'),C:v('feC'),Fi:v('feFi')}}
+async function foodEditEntry(i){
+ const x=foodDay().items[i];if(!x)return;
+ window.__fe={name:x.name,G:x.qty,K:x.values[0],P:x.values[1],F:x.values[2],C:x.values[3],Fi:x.values[4]};
+ const v=x.values,f=(id,label,val)=>`<label class="lf"><span>${label}</span><input id="${id}" type="text" inputmode="decimal" value="${String(val??0).replace('.',',')}"></label>`;
+ const ok=await dialog({title:mgText('Изменить запись','Edit entry','Editar entrada','编辑记录'),ok:mgText('Сохранить','Save','Guardar','保存'),cancel:cancelLabel(),html:`<div oninput="window.__fe=feCollect()"><label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="feName" type="text" value="${esc(x.name)}"></label>
+ <div class="lgrid">${f('feG',mgText('Граммы','Grams','Gramos','克'),x.qty)}${f('feK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v[0])}${f('feP',mgText('Белки','Protein','Proteínas','蛋白质'),v[1])}${f('feF',mgText('Жиры','Fat','Grasas','脂肪'),v[2])}${f('feC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v[3])}${f('feFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v[4])}</div>
+ <p class="muted" style="margin:6px 0 0;font-size:12px">${mgText('Меняется только эта запись, каталог продуктов не затрагивается.','Only this entry changes; the food catalog is untouched.','Solo cambia esta entrada.','仅修改此记录。')}</p></div>`});
+ if(!ok)return;
+ const E=window.__fe,pn=s=>{const n=parseFloat(String(s).replace(',','.'));return Number.isFinite(n)?n:NaN};
+ const name=String(E.name||'').trim(),q=pn(E.G),nv=[pn(E.K),pn(E.P),pn(E.F),pn(E.C),pn(E.Fi)];
+ if(!name||!(q>0)||nv.some(n=>!Number.isFinite(n)||n<0)){alert(mgText('Проверь название и числа','Check name and numbers','Revisa nombre y números','请检查名称和数字'));return foodEditEntry(i)}
+ Object.assign(x,{name,qty:q,values:nv});save();renderFood();
+}
+(function(){
+ document.addEventListener('focusin',e=>{
+  const el=e.target,p=el.closest&&el.closest('.mg-dialog-panel');
+  if(!p||!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||el.readOnly)return;
+  p.classList.add('kb');
+  setTimeout(()=>{const pr=p.getBoundingClientRect(),er=el.getBoundingClientRect();p.scrollTo({top:p.scrollTop+er.top-pr.top-80,behavior:'smooth'})},320);
+ });
+ document.addEventListener('focusout',e=>{const p=e.target.closest&&e.target.closest('.mg-dialog-panel');if(p)setTimeout(()=>{if(!p.contains(document.activeElement))p.classList.remove('kb')},150)});
+})();
 
 /* ---------- 9.1: оборудование ---------- */
 let equipFilter='Любое';
