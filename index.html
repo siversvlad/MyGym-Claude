@@ -429,6 +429,26 @@ body[data-tab=nutrition]>header,body[data-tab=nutrition] header{display:none}
 .mg-dialog-panel.kb{padding-bottom:50vh}
 .fe-name{cursor:pointer}.fe-pen{font-style:normal;font-size:12px;color:var(--muted);margin-left:2px}
 .lgrid>.lf{min-width:0}.lf input{width:100%;box-sizing:border-box;min-width:0}
+/* 10.9: прошлые дни и время приёма */
+.fw-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.fw-nav button{min-width:38px;height:38px;border-radius:19px;padding:0 10px;font-size:22px;line-height:1;background:var(--card);border:1px solid var(--line);color:var(--text)}
+.fw-nav .tdy{font-size:13px;font-weight:700;color:var(--accent)}
+.fat-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.fat{position:relative;flex:1;display:flex;align-items:center;gap:6px;padding:11px 14px;border-radius:14px;background:var(--card2);font-size:15px}
+.fat b{font-weight:700}
+.fat input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}
+.fat-x{width:40px;height:40px;border-radius:50%;padding:0;font-size:20px;background:var(--card2)}
+.wknav{display:flex;align-items:center;gap:8px}
+.wknav button{min-width:30px;height:30px;border-radius:15px;padding:0 8px;font-size:20px;line-height:1;background:var(--card2)}
+.wknav .tdy{font-size:12px;font-weight:700;padding:0 10px}
+.week .wd{background:none;border:0;padding:0;color:var(--muted);font-size:11px;justify-items:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mg-dialog-panel.he{width:min(100%,420px)}
+.hee{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.her{display:flex;gap:8px;align-items:center;margin:6px 0}.her span{color:var(--muted)}
+.hei{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:16px;background:var(--card);color:var(--text);box-sizing:border-box;width:100%}
+.hex{background:none;border:0;color:var(--muted);font-size:20px;padding:4px 8px}
+.hedel{color:var(--bad);margin-top:6px}
+.lf input[type=time],.lf input[type=datetime-local]{width:100%;box-sizing:border-box}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1050,14 +1070,70 @@ function renderStats(){
  const total=state.ex.reduce((a,e)=>a+e.sets.length,0),done=countDone(state.ex);
  box.innerHTML=`<div class="stats"><div><b>${state.ex.length}</b><small>${mgText('упражнений','exercises','ejercicios','个动作')}</small></div><div><b>${done}/${total}</b><small>${mgText('подходов','sets','series','组')}</small></div><div><b>${nf(volumeOf(state.ex))}</b><small>${mgText('объём, кг','volume, kg','volumen, kg','总量（公斤）')}</small></div></div><div class="progress"><i style="width:${total?done/total*100:0}%"></i></div>`;
 }
+let weekOffset=0;
+function weekShift(n){weekOffset=n===0?0:weekOffset+n;renderWeek()}
 function renderWeek(){
  const box=$id('weekCard');if(!box)return;
- const start=weekStart(new Date()),today=dayKey(new Date()),days=new Set(state.history.map(h=>dayKey(new Date(h.date))));
- const cells=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const k=dayKey(d);return `<div class="${days.has(k)?'on':''} ${k===today?'today':''}">${d.toLocaleDateString(mgLocale(),{weekday:'short'})}<i>${d.getDate()}</i></div>`}).join('');
- const count=state.history.filter(h=>new Date(h.date)>=start).length,streak=weekStreak();
- box.innerHTML=`<div class="row between"><b>${mgText('Эта неделя','This week','Esta semana','本周')}: ${count}</b><span class="muted">${streak?'🔥 '+mgText('недель подряд: ','week streak: ','semanas seguidas: ','连续周数：')+streak:mgText('Начните серию','Start a streak','Empieza una racha','开始连续训练')}</span></div><div class="week">${cells}</div>`;
+ const start=weekStart(new Date());start.setDate(start.getDate()+weekOffset*7);const end=new Date(start);end.setDate(end.getDate()+7);
+ const today=dayKey(new Date()),days=new Set(state.history.map(h=>dayKey(new Date(h.date))));
+ const cells=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const k=dayKey(d);return `<button type="button" class="wd ${days.has(k)?'on':''} ${k===today?'today':''}" onclick="heDay('${k}')">${d.toLocaleDateString(mgLocale(),{weekday:'short'})}<i>${d.getDate()}</i></button>`}).join('');
+ const count=state.history.filter(h=>{const t=new Date(h.date);return t>=start&&t<end}).length,streak=weekStreak();
+ const last=new Date(end);last.setDate(last.getDate()-1);
+ const title=weekOffset===0?mgText('Эта неделя','This week','Esta semana','本周'):start.toLocaleDateString(mgLocale(),{day:'numeric',month:'short'})+' – '+last.toLocaleDateString(mgLocale(),{day:'numeric',month:'short'});
+ box.innerHTML=`<div class="row between"><div class="wknav"><button type="button" onclick="weekShift(-1)" aria-label="${mgText('Прошлая неделя','Previous week','Semana anterior','上周')}">‹</button><b>${title}: ${count}</b><button type="button" onclick="weekShift(1)" aria-label="${mgText('Следующая неделя','Next week','Semana siguiente','下周')}">›</button>${weekOffset?`<button type="button" class="tdy" onclick="weekShift(0)">${mgText('Сегодня','Today','Hoy','今天')}</button>`:''}</div>${weekOffset?'':`<span class="muted">${streak?'🔥 '+streak:''}</span>`}</div><div class="week">${cells}</div>`;
 }
 
+/* ---------- 10.9: правка прошлых тренировок ---------- */
+const hePad=n=>String(n).padStart(2,'0');
+const heLocal=d=>{d=new Date(d);return `${d.getFullYear()}-${hePad(d.getMonth()+1)}-${hePad(d.getDate())}T${hePad(d.getHours())}:${hePad(d.getMinutes())}`};
+async function heDay(k){
+ const list=state.history.map((h,i)=>({h,i})).filter(x=>dayKey(new Date(x.h.date))===k);
+ if(list.length===1)return heOpen(list[0].i);
+ if(!list.length)return heOpen(-1,k);
+ window.__hepick=null;
+ const html=list.map(x=>`<button type="button" class="wide" style="margin-bottom:8px" onclick="window.__hepick=${x.i};this.closest('.mg-dialog-backdrop').querySelector('[data-a=\\'0\\']')?.click()">${new Date(x.h.date).toLocaleTimeString(mgLocale(),{hour:'2-digit',minute:'2-digit'})} · ${(x.h.ex||[]).length} ${mgText('упр.','ex.','ej.','动作')}${x.h.durationSeconds?' · '+fmt(x.h.durationSeconds):''}</button>`).join('')+`<button type="button" class="ghost wide" onclick="window.__hepick=-1;this.closest('.mg-dialog-backdrop').querySelector('[data-a=\\'0\\']')?.click()">＋ ${mgText('Записать ещё одну','Add another','Añadir otra','再添加一次')}</button>`;
+ await dialog({title:new Date(k+'T12:00:00').toLocaleDateString(mgLocale(),{weekday:'long',day:'numeric',month:'long'}),cancel:mgText('Закрыть','Close','Cerrar','关闭'),ok:null,html});
+ if(window.__hepick!==null&&window.__hepick!==undefined)heOpen(window.__hepick,k);
+}
+let heDraft=null,heIdx=-1;
+async function heOpen(i,dayStr){
+ heIdx=i;
+ if(i>=0){heDraft=JSON.parse(JSON.stringify(state.history[i]))}
+ else{const base=dayStr?new Date(dayStr+'T19:00:00'):new Date(Date.now()-864e5);heDraft={date:base.toISOString(),ex:[],durationSeconds:3600,kcal:null}}
+ heDraft.ex=heDraft.ex||[];
+ window.__hedel=false;
+ const ok=await dialog({title:i>=0?mgText('Изменить тренировку','Edit workout','Editar entrenamiento','编辑训练'):mgText('Записать тренировку','Log a workout','Registrar entrenamiento','记录训练'),ok:mgText('Сохранить','Save','Guardar','保存'),cancel:cancelLabel(),cls:'he',html:`<div id="heBox"></div>`});
+ if(window.__hedel&&i>=0){state.history.splice(i,1);expandedHistory=-1;save();renderHistory();renderWeek();return}
+ if(!ok)return;
+ const d=new Date(heDraft.date);if(isNaN(d))return;
+ heDraft.ex=heDraft.ex.filter(e=>(e.sets||[]).length);
+ const kg=Number(state.profile.weight)||0,met=Number(state.profile.intensity)||4;
+ if(heDraft.calorieSource!=='heart-rate'&&kg&&heDraft.durationSeconds)heDraft.kcal=Math.round(met*3.5*kg/200*heDraft.durationSeconds/60);
+ heDraft.date=d.toISOString();
+ if(i>=0)state.history[i]=heDraft;else state.history.push(heDraft);
+ state.history.sort((a,b)=>new Date(b.date)-new Date(a.date));expandedHistory=-1;
+ save();renderHistory();renderWeek();
+}
+function heRender(){
+ const box=$id('heBox');if(!box||!heDraft)return;
+ const inp=(ei,si,f,v,ph)=>`<input class="hei" type="text" inputmode="decimal" data-e="${ei}" data-s="${si}" data-f="${f}" value="${v==null?'':String(v).replace('.',',')}" placeholder="${ph}">`;
+ const exs=heDraft.ex.map((e,ei)=>{const kind=e.kind||'strength';
+  const rows=(e.sets||[]).map((s,si)=>`<div class="her">${kind==='strength'?inp(ei,si,'kg',s.kg,mgText('кг','kg','kg','公斤'))+'<span>×</span>'+inp(ei,si,'reps',s.reps,mgText('повт.','reps','rep.','次')):kind==='timed'?inp(ei,si,'minutes',s.minutes,mgText('мин','min','min','分')):inp(ei,si,'minutes',s.minutes,mgText('мин','min','min','分'))+inp(ei,si,'km',s.km,mgText('км','km','km','公里'))}<button type="button" class="hex" onclick="heSetDel(${ei},${si})" aria-label="${mgText('Удалить подход','Delete set','Eliminar serie','删除')}">×</button></div>`).join('');
+  return `<div class="hee"><div class="row between"><b>${esc(mgHistoryExerciseName(e.name))}</b><button type="button" class="hex" onclick="heExDel(${ei})" aria-label="${mgText('Удалить упражнение','Delete exercise','Eliminar ejercicio','删除动作')}">🗑</button></div>${rows}<button type="button" class="ghost small" onclick="heSetAdd(${ei})">＋ ${mgText('Подход','Set','Serie','组')}</button></div>`}).join('');
+ const dur=Math.round((heDraft.durationSeconds||0)/60);
+ box.innerHTML=`<label class="lf"><span>${mgText('Дата и время','Date and time','Fecha y hora','日期和时间')}</span><input type="datetime-local" id="heDate" value="${heLocal(heDraft.date)}" oninput="heDraft.date=new Date(this.value).toISOString()"></label>
+ <label class="lf"><span>${mgText('Длительность, мин','Duration, min','Duración, min','时长（分钟）')}</span><input id="heDur" type="text" inputmode="numeric" value="${dur||''}" oninput="heDraft.durationSeconds=(parseInt(this.value)||0)*60"></label>
+ ${exs}
+ <label class="lf"><span>＋ ${mgText('Добавить упражнение','Add exercise','Añadir ejercicio','添加动作')}</span><input id="heAdd" list="heList" placeholder="${mgText('Начни вводить название','Start typing a name','Escribe un nombre','输入名称')}" onchange="heExAdd(this.value);this.value=''"></label><datalist id="heList">${allItems().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+ ${heIdx>=0?`<button type="button" class="ghost wide hedel" onclick="heDelete()">🗑 ${mgText('Удалить тренировку','Delete workout','Eliminar entrenamiento','删除训练')}</button>`:''}`;
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('hei')&&heDraft){const s=heDraft.ex[+t.dataset.e]?.sets?.[+t.dataset.s];if(s){const n=parseFloat(String(t.value).replace(',','.'));s[t.dataset.f]=Number.isFinite(n)?n:0;s.done=true}}});
+function heSetDel(ei,si){heDraft.ex[ei].sets.splice(si,1);heRender()}
+function heSetAdd(ei){const e=heDraft.ex[ei],l=e.sets[e.sets.length-1];e.sets.push({...(l||{}),done:true});heRender()}
+function heExDel(ei){heDraft.ex.splice(ei,1);heRender()}
+function heExAdd(name){name=(name||'').trim();if(!name)return;const kind=kindFor(name);heDraft.ex.push({name,phase:'main',kind,rest:90,sets:[{...newSet(kind),done:true}]});heRender()}
+function heDelete(){if(!confirm(mgText('Удалить эту тренировку из истории?','Delete this workout from history?','¿Eliminar este entrenamiento?','从历史中删除此训练？')))return;window.__hedel=true;document.querySelector('.mg-dialog-backdrop [data-a="0"]')?.click()}
+new MutationObserver(()=>{if(document.querySelector('.mg-dialog-panel.he')&&!$id('heBox')?.children.length)heRender()}).observe(document.body,{childList:true,subtree:true});
 /* ---------- Таймеры ---------- */
 let restTotal=0,wakeLock=null;
 async function keepAwake(on){
@@ -1197,11 +1273,11 @@ function renderHistory(){
  let out=`<div class="tiles">${tile(H.length,mgText('тренировок всего','workouts total','entrenamientos','训练总数'))}${tile(month.length,mgText('за 30 дней','last 30 days','últimos 30 días','近30天'))}${tile(nf(month.reduce((s,h)=>s+volumeOf(h.ex),0)/1000,1),mgText('тонн за 30 дней','tonnes, 30 days','toneladas, 30 días','近30天（吨）'))}${tile(nf(month.reduce((s,h)=>s+num(h.durationSeconds),0)/3600,1),mgText('часов за 30 дней','hours, 30 days','horas, 30 días','近30天（小时）'))}</div>
  <div class="card"><div class="seg"><button class="${chartMetric==='volume'?'active':''}" onclick="setMetric('volume')">${mgText('Объём, т','Volume, t','Volumen, t','总量（吨）')}</button><button class="${chartMetric==='time'?'active':''}" onclick="setMetric('time')">${mgText('Время, мин','Time, min','Tiempo, min','时间（分钟）')}</button></div><div class="chart" style="grid-template-columns:repeat(${count},1fr);gap:${count>8?3:7}px">${weeks.map(w=>`<div class="${w.v?'':'zero'}"><b>${w.v?nf(w.v,chartMetric==='volume'?1:0):''}</b><span><i style="height:${w.v/max*100}%"></i></span><small>${count>8&&weeks.indexOf(w)%3?'':w.a.getDate()+'.'+String(w.a.getMonth()+1).padStart(2,'0')}</small></div>`).join('')}</div></div>`;
  if(records.length)out+=`<div class="section"><h2>🏆 ${mgText('Личные рекорды','Personal records','Récords personales','个人纪录')}</h2></div><div class="card">${shown.map(r=>`<button class="record" aria-expanded="${openRecord===r.name}" onclick="toggleRecord(${esc(JSON.stringify(r.name))})"><span><span>${esc(exName(r.name))}<small>1RM ≈ ${nf(r.rm,1)} ${U.kg()}</small></span><em>${nf(r.kg,2)} × ${r.reps}</em></span>${openRecord===r.name?sparkline(r.points.filter(x=>x.t>=since())):''}</button>`).join('')}${records.length>5?`<button class="ghost wide" onclick="toggleAllRecords()">${allRecords?mgText('Свернуть','Show less','Mostrar menos','收起'):mgText('Все рекорды','All records','Todos los récords','全部纪录')+' ('+records.length+')'}</button>`:''}</div>`;
- out+=`<div class="section"><h2>${mgText('История','History','Historial','历史')}</h2></div>`;
+ out+=`<div class="section"><h2>${mgText('История','History','Historial','历史')}</h2></div><button type="button" class="ghost wide" style="margin-bottom:10px" onclick="heOpen(-1)">＋ ${mgText('Записать тренировку задним числом','Log a past workout','Registrar entrenamiento pasado','补记训练')}</button>`;
  out+=H.slice(0,historyLimit).map((h,i)=>{const open=expandedHistory===i,date=new Date(h.date);return `<div class="card"><button class="hist-head" onclick="toggleHistory(${i})" aria-expanded="${open}"><span><b>${date.toLocaleDateString(mgLocale(),{weekday:'long',day:'numeric',month:'long'})}</b><br><small class="muted">${date.toLocaleTimeString(mgLocale(),{hour:'2-digit',minute:'2-digit'})}</small></span><span class="muted">${open?'▲':'▼'}</span></button>
  <div class="hist-meta"><span>⏱ ${h.durationSeconds?fmt(h.durationSeconds):'—'}</span><span>🏋️ ${nf(volumeOf(h.ex))} ${U.kg()}</span>${h.kcal?`<span>🔥 ≈${nf(h.kcal)} ${U.kcal()}</span>`:''}${h.avgHeartRate?`<span>♥ ${num(h.avgHeartRate)}</span>`:''}</div>
  ${(h.ex||[]).map(e=>open?`<div class="exrow"><b>${esc(exName(e.name))}</b></div>${(e.sets||[]).map((s,j)=>`<div class="exrow"><span>${j+1}. ${esc(historySetText(e,s))}</span><span>${s.done?'✓':'○'}</span></div>`).join('')}`:`<div class="exrow"><span>${esc(exName(e.name))}</span><span class="muted">${doneSets(e).length}/${(e.sets||[]).length}</span></div>`).join('')}
- ${open?`<div class="actions"><button class="primary" onclick="repeatHistory(${i})">↻ ${mgText('Повторить','Repeat','Repetir','重复训练')}</button><button class="link-danger" onclick="deleteHistory(${i})">${mgText('Удалить','Delete','Eliminar','删除')}</button></div>`:''}</div>`}).join('');
+ ${open?`<div class="actions"><button class="primary" onclick="repeatHistory(${i})">↻ ${mgText('Повторить','Repeat','Repetir','重复训练')}</button><button onclick="heOpen(${i})">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button class="link-danger" onclick="deleteHistory(${i})">${mgText('Удалить','Delete','Eliminar','删除')}</button></div>`:''}</div>`}).join('');
  if(H.length>historyLimit)out+=`<button class="ghost wide" onclick="moreHistory()">${mgText('Показать ещё','Show more','Mostrar más','显示更多')}</button>`;
  box.innerHTML=out;
  box.querySelector('.tiles').insertAdjacentHTML('afterend',periodSeg()+weightCard());
@@ -1305,7 +1381,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.8';
+const APP_VERSION='10.9';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1343,11 +1419,24 @@ function renderAbout(){
 
 
 /* 10.2: время между приёмами пищи */
+const FOOD_SEEN=new WeakSet(),FOOD_SEEN_DAYS=new WeakSet();let foodAddTime=null;
+const MEAL_DEF_T={'Завтрак':'08:00','Перекус':'11:00','Обед':'13:00','Ужин':'19:00'};
+function foodAtTime(day,hhmm){const [h,m]=hhmm.split(':').map(Number);const x=new Date(day+'T12:00:00');x.setHours(h||0,m||0,0,0);return x.getTime()}
 function foodStampTimes(d){
- if(foodDate!==todayKey())return;const now=Date.now(),st=new Date().setHours(0,0,0,0);let ch=false;
- for(const x of d.items){if(!x.t||x.t<st||x.t>now+60000){x.t=now;ch=true}}
- if(ch)save();
+ const today=foodDate===todayKey(),now=Date.now(),st=new Date().setHours(0,0,0,0);let ch=false;
+ if(!FOOD_SEEN_DAYS.has(d)){
+  FOOD_SEEN_DAYS.add(d);d.items.forEach(x=>FOOD_SEEN.add(x));
+  if(today){for(const x of d.items){if(!x.t||x.t<st||x.t>now+60000){x.t=now;ch=true}}}
+  if(ch)save();return;
+ }
+ for(const x of d.items){
+  if(FOOD_SEEN.has(x))continue;FOOD_SEEN.add(x);
+  x.t=foodAddTime?foodAtTime(foodDate,foodAddTime):today?now:foodAtTime(foodDate,MEAL_DEF_T[x.meal]||'12:00');ch=true;
+ }
+ if(ch){foodAddTime=null;save()}
 }
+function foodSetAddTime(v){foodAddTime=v||null;const l=document.getElementById('fatLabel');if(l)l.textContent=foodAddTimeLabel();const x=document.getElementById('fatClear');if(x)x.style.display=foodAddTime?'':'none'}
+function foodAddTimeLabel(m){return foodAddTime||(foodDate===todayKey()?mgText('сейчас','now','ahora','现在'):mgText('по умолчанию','default','por defecto','默认'))}
 function mtlFmt(ms){const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
 function mtlClock(t){const x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')}
 const MEAL_SEQ=['Завтрак','Перекус','Обед','Ужин'],MEAL_COL0={'Завтрак':'#f59e0b','Перекус':'#ec4899','Обед':'#10b981','Ужин':'#6366f1'},MEAL_COLN={'Завтрак':'#d2a97c','Перекус':'#c08c7c','Обед':'#90969c','Ужин':'#4b5056'};
@@ -1382,19 +1471,19 @@ setInterval(foodTimelineTick,20000);
 
 
 /* ---------- 10.8: правка записи и клавиатура в окнах ---------- */
-function feCollect(){const v=id=>document.getElementById(id).value;return{name:v('feName'),G:v('feG'),K:v('feK'),P:v('feP'),F:v('feF'),C:v('feC'),Fi:v('feFi')}}
+function feCollect(){const v=id=>document.getElementById(id).value;return{T:v('feT'),name:v('feName'),G:v('feG'),K:v('feK'),P:v('feP'),F:v('feF'),C:v('feC'),Fi:v('feFi')}}
 async function foodEditEntry(i){
  const x=foodDay().items[i];if(!x)return;
- window.__fe={name:x.name,G:x.qty,K:x.values[0],P:x.values[1],F:x.values[2],C:x.values[3],Fi:x.values[4]};
+ const tv=x.t?mtlClock(x.t):'';window.__fe={T:tv,name:x.name,G:x.qty,K:x.values[0],P:x.values[1],F:x.values[2],C:x.values[3],Fi:x.values[4]};
  const v=x.values,f=(id,label,val)=>`<label class="lf"><span>${label}</span><input id="${id}" type="text" inputmode="decimal" value="${String(val??0).replace('.',',')}"></label>`;
  const ok=await dialog({title:mgText('Изменить запись','Edit entry','Editar entrada','编辑记录'),ok:mgText('Сохранить','Save','Guardar','保存'),cancel:cancelLabel(),html:`<div oninput="window.__fe=feCollect()"><label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="feName" type="text" value="${esc(x.name)}"></label>
- <div class="lgrid">${f('feG',mgText('Граммы','Grams','Gramos','克'),x.qty)}${f('feK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v[0])}${f('feP',mgText('Белки','Protein','Proteínas','蛋白质'),v[1])}${f('feF',mgText('Жиры','Fat','Grasas','脂肪'),v[2])}${f('feC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v[3])}${f('feFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v[4])}</div>
+ <label class="lf"><span>${mgText('Время приёма','Meal time','Hora','用餐时间')}</span><input id="feT" type="time" value="${tv}"></label><div class="lgrid">${f('feG',mgText('Граммы','Grams','Gramos','克'),x.qty)}${f('feK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v[0])}${f('feP',mgText('Белки','Protein','Proteínas','蛋白质'),v[1])}${f('feF',mgText('Жиры','Fat','Grasas','脂肪'),v[2])}${f('feC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v[3])}${f('feFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v[4])}</div>
  <p class="muted" style="margin:6px 0 0;font-size:12px">${mgText('Меняется только эта запись, каталог продуктов не затрагивается.','Only this entry changes; the food catalog is untouched.','Solo cambia esta entrada.','仅修改此记录。')}</p></div>`});
  if(!ok)return;
  const E=window.__fe,pn=s=>{const n=parseFloat(String(s).replace(',','.'));return Number.isFinite(n)?n:NaN};
  const name=String(E.name||'').trim(),q=pn(E.G),nv=[pn(E.K),pn(E.P),pn(E.F),pn(E.C),pn(E.Fi)];
  if(!name||!(q>0)||nv.some(n=>!Number.isFinite(n)||n<0)){alert(mgText('Проверь название и числа','Check name and numbers','Revisa nombre y números','请检查名称和数字'));return foodEditEntry(i)}
- Object.assign(x,{name,qty:q,values:nv});save();renderFood();
+ Object.assign(x,{name,qty:q,values:nv});if(E.T)x.t=foodAtTime(foodDate,E.T);else delete x.t;save();renderFood();
 }
 (function(){
  document.addEventListener('focusin',e=>{
@@ -1819,7 +1908,7 @@ const IC={
  undo:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'
 };
 function foodMealBody(m,entries){
- return `<div class="food-meal-body">${foodMealList(m)}${foodShortcuts(m,entries.length>0)}<div class="food-search-box"><input id="foodSearch" autocomplete="off" placeholder="${mgText('Найти продукт','Search food','Buscar alimento','搜索食物')}" oninput="foodSelectedKey=null;foodOptions()"><div id="foodCategories" class="food-categories"></div><div id="foodResults" class="food-results"></div><div id="foodSelected" class="food-selected"></div></div><div class="quick">${[50,100,150,200].map(q=>`<button type="button" onclick="foodSetQty(${q})">${q} ${U.g()}</button>`).join('')}</div><div class="food-add"><input id="foodQty" type="text" inputmode="none" readonly data-step="10" onclick="myNumOpen(this)" onchange="foodPreview()" placeholder="${mgText('Граммы','Grams','Gramos','克')}"><button class="primary" onclick="foodAdd()">${mgText('Добавить','Add','Añadir','添加')}<span id="foodPreview"></span></button></div><button class="ghost wide" onclick="foodCustom()">＋ ${mgText('Свой продукт','Custom food','Alimento propio','自定义食物')}</button><input type="hidden" id="foodMeal" value="${m}"></div>`;
+ return `<div class="food-meal-body">${foodMealList(m)}${foodShortcuts(m,entries.length>0)}<div class="food-search-box"><input id="foodSearch" autocomplete="off" placeholder="${mgText('Найти продукт','Search food','Buscar alimento','搜索食物')}" oninput="foodSelectedKey=null;foodOptions()"><div id="foodCategories" class="food-categories"></div><div id="foodResults" class="food-results"></div><div id="foodSelected" class="food-selected"></div></div><div class="quick">${[50,100,150,200].map(q=>`<button type="button" onclick="foodSetQty(${q})">${q} ${U.g()}</button>`).join('')}</div><div class="fat-row"><label class="fat">🕘 ${mgText('Время приёма','Meal time','Hora de la comida','用餐时间')}: <b id="fatLabel">${foodAddTimeLabel()}</b><input type="time" id="fat" value="${foodAddTime||''}" onchange="foodSetAddTime(this.value)"></label><button type="button" id="fatClear" class="fat-x" style="${foodAddTime?'':'display:none'}" onclick="document.getElementById('fat').value='';foodSetAddTime('')">×</button></div><div class="food-add"><input id="foodQty" type="text" inputmode="none" readonly data-step="10" onclick="myNumOpen(this)" onchange="foodPreview()" placeholder="${mgText('Граммы','Grams','Gramos','克')}"><button class="primary" onclick="foodAdd()">${mgText('Добавить','Add','Añadir','添加')}<span id="foodPreview"></span></button></div><button class="ghost wide" onclick="foodCustom()">＋ ${mgText('Свой продукт','Custom food','Alimento propio','自定义食物')}</button><input type="hidden" id="foodMeal" value="${m}"></div>`;
 }
 function foodGlass(k,filled,partial){return `<button type="button" class="glass ${filled?'full':partial?'part':''}" onclick="foodGlassTap(${k})" aria-label="${mgText('Стакан','Glass','Vaso','杯')} ${k+1}"><i style="height:${filled?100:partial?partial:0}%"></i>${!filled&&!partial?'<b>+</b>':''}</button>`}
 function foodGlassTap(k){const d=foodDay(),g=250,filled=Math.floor(d.water/g);const to=k>=filled?(k+1)*g:k*g;fd().waterLast=Math.max(0,to-d.water);d.water=to;save();renderFood()}
@@ -1866,7 +1955,7 @@ function renderFood(){
  const steps=d.steps||0,sg=fd().stepsGoal||6000,bg=fd().burnGoal||500;
  $id('foodApp').innerHTML=`
  <div class="fw-head"><label class="fw-circ" aria-label="${L('Выбрать дату','Choose date','Elegir fecha','选择日期')}"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="5" width="18" height="16" rx="3" fill="currentColor"/><g fill="var(--card)"><circle cx="8" cy="11" r="1.2"/><circle cx="12" cy="11" r="1.2"/><circle cx="16" cy="11" r="1.2"/><circle cx="8" cy="15" r="1.2"/><circle cx="12" cy="15" r="1.2"/><circle cx="16" cy="15" r="1.2"/></g></svg><input type="date" value="${foodDate}" onchange="foodDate=this.value||foodDate;renderFood()"></label>
-  <div class="fw-title"><b>${dateTitle}</b><small>${esc(dateSub)}</small></div></div>
+  <div class="fw-title"><b>${dateTitle}</b><small>${esc(dateSub)}</small></div><div class="fw-nav"><button type="button" onclick="foodShiftDate(-7)" aria-label="${L('Прошлая неделя','Previous week','Semana anterior','上周')}">‹</button>${isToday?'':`<button type="button" class="tdy" onclick="foodDate=todayKey();renderFood()">${L('Сегодня','Today','Hoy','今天')}</button>`}<button type="button" onclick="foodShiftDate(7)" aria-label="${L('Следующая неделя','Next week','Semana siguiente','下周')}">›</button></div></div>
  <div class="fw-week">${week}</div>
  <div class="fw-card fw-main"><button type="button" class="fw-gauge" onclick="foodGoalEdit(0)" aria-label="${L('Изменить цель по калориям','Edit calorie goal','Cambiar objetivo','修改热量目标')}"><svg viewBox="0 14 200 160"><circle cx="100" cy="100" r="80" class="g-bg" stroke-dasharray="${arc} ${C}" transform="rotate(135 100 100)"/>${t[0]>0?`<circle cx="100" cy="100" r="80" class="g-fg ${left<0?'over':''}" stroke-dasharray="${arc*prog} ${C}" transform="rotate(135 100 100)"/>`:''}</svg><span class="g-mid"><strong>${nf(Math.abs(left))}</strong><small>${left<0?L('ккал сверх цели','kcal over goal','kcal de más','超出千卡'):L('ккал осталось','kcal left','kcal restantes','剩余千卡')}</small></span></button>
   <div class="g-side l"><b>${nf(t[0])}</b><small>${L('Съедено','Eaten','Consumido','已摄入')}</small></div><div class="g-side r"><b>${nf(burned)}</b><small>${L('Сожжено','Burned','Quemado','已消耗')}</small></div>
