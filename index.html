@@ -475,6 +475,17 @@ body.as-open{overflow:hidden}
 .aq-mac{display:flex;gap:6px;margin:12px 0}.aq-mac div{flex:1;text-align:center;border-radius:12px;background:var(--card2);padding:8px 2px;font-size:12px;color:var(--muted)}.aq-mac b{display:block;color:var(--text);font-size:17px}
 .aq-acts{margin-top:auto;display:grid;gap:8px;padding-top:12px}
 .fa-big{width:100%;margin:12px 0 8px;padding:16px;font-size:18px;border-radius:18px}
+
+/* 10.12: вкладка «Прогресс» */
+.wt-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.wt-big{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.wt-big small{font-size:18px;color:var(--muted);margin-left:6px;font-weight:600}
+.wt-delta{display:flex;flex-direction:column;align-items:flex-end;font-size:18px;font-weight:800}.wt-delta small{font-size:12px;color:var(--muted);font-weight:500}
+.wt-arr{font-size:20px;margin-right:6px}.wt-delta.good{color:var(--ok)}.wt-delta.bad{color:var(--accent)}
+.pw-goal{margin:12px 0 4px;font-size:14px}.pw-bar{height:10px;border-radius:6px;background:var(--card2);margin-top:6px;overflow:hidden}.pw-bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.wt-chart{width:100%;height:auto;margin:10px 0 4px;display:block}
+.wt-btn{margin-top:10px;padding:15px;font-size:17px;border-radius:16px}
+.hcard .hist-head{align-items:center}
+.hchev{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;transition:transform .2s}.hchev.up{transform:rotate(180deg)}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1296,17 +1307,14 @@ function renderHistory(){
  const weeks=Array.from({length:count},(_,i)=>{const a=daily?new Date(new Date().setHours(0,0,0,0)):weekStart(new Date());a.setDate(a.getDate()-(daily?1:7)*(count-1-i));const b=new Date(a);b.setDate(b.getDate()+(daily?1:7));const list=H.filter(h=>{const d=new Date(h.date);return d>=a&&d<b});return {a,v:list.reduce((s,h)=>s+(chartMetric==='volume'?volumeOf(h.ex)/1000:num(h.durationSeconds)/60),0)}});
  const max=Math.max(1e-9,...weeks.map(w=>w.v));
  const records=recordsFrom(H).sort((a,b)=>b.points.length-a.points.length),shown=allRecords?records:records.slice(0,5);
- let out=`<div class="tiles">${tile(H.length,mgText('тренировок всего','workouts total','entrenamientos','训练总数'))}${tile(month.length,mgText('за 30 дней','last 30 days','últimos 30 días','近30天'))}${tile(nf(month.reduce((s,h)=>s+volumeOf(h.ex),0)/1000,1),mgText('тонн за 30 дней','tonnes, 30 days','toneladas, 30 días','近30天（吨）'))}${tile(nf(month.reduce((s,h)=>s+num(h.durationSeconds),0)/3600,1),mgText('часов за 30 дней','hours, 30 days','horas, 30 días','近30天（小时）'))}</div>
- <div class="card"><div class="seg"><button class="${chartMetric==='volume'?'active':''}" onclick="setMetric('volume')">${mgText('Объём, т','Volume, t','Volumen, t','总量（吨）')}</button><button class="${chartMetric==='time'?'active':''}" onclick="setMetric('time')">${mgText('Время, мин','Time, min','Tiempo, min','时间（分钟）')}</button></div><div class="chart" style="grid-template-columns:repeat(${count},1fr);gap:${count>8?3:7}px">${weeks.map(w=>`<div class="${w.v?'':'zero'}"><b>${w.v?nf(w.v,chartMetric==='volume'?1:0):''}</b><span><i style="height:${w.v/max*100}%"></i></span><small>${count>8&&weeks.indexOf(w)%3?'':w.a.getDate()+'.'+String(w.a.getMonth()+1).padStart(2,'0')}</small></div>`).join('')}</div></div>`;
+ let out=periodSeg()+weightCard();
  if(records.length)out+=`<div class="section"><h2>🏆 ${mgText('Личные рекорды','Personal records','Récords personales','个人纪录')}</h2></div><div class="card">${shown.map(r=>`<button class="record" aria-expanded="${openRecord===r.name}" onclick="toggleRecord(${esc(JSON.stringify(r.name))})"><span><span>${esc(exName(r.name))}<small>1RM ≈ ${nf(r.rm,1)} ${U.kg()}</small></span><em>${nf(r.kg,2)} × ${r.reps}</em></span>${openRecord===r.name?sparkline(r.points.filter(x=>x.t>=since())):''}</button>`).join('')}${records.length>5?`<button class="ghost wide" onclick="toggleAllRecords()">${allRecords?mgText('Свернуть','Show less','Mostrar menos','收起'):mgText('Все рекорды','All records','Todos los récords','全部纪录')+' ('+records.length+')'}</button>`:''}</div>`;
  out+=`<div class="section"><h2>${mgText('История','History','Historial','历史')}</h2></div><button type="button" class="ghost wide" style="margin-bottom:10px" onclick="heOpen(-1)">＋ ${mgText('Записать тренировку задним числом','Log a past workout','Registrar entrenamiento pasado','补记训练')}</button>`;
- out+=H.slice(0,historyLimit).map((h,i)=>{const open=expandedHistory===i,date=new Date(h.date);return `<div class="card"><button class="hist-head" onclick="toggleHistory(${i})" aria-expanded="${open}"><span><b>${date.toLocaleDateString(mgLocale(),{weekday:'long',day:'numeric',month:'long'})}</b><br><small class="muted">${date.toLocaleTimeString(mgLocale(),{hour:'2-digit',minute:'2-digit'})}</small></span><span class="muted">${open?'▲':'▼'}</span></button>
- <div class="hist-meta"><span>⏱ ${h.durationSeconds?fmt(h.durationSeconds):'—'}</span><span>🏋️ ${nf(volumeOf(h.ex))} ${U.kg()}</span>${h.kcal?`<span>🔥 ≈${nf(h.kcal)} ${U.kcal()}</span>`:''}${h.avgHeartRate?`<span>♥ ${num(h.avgHeartRate)}</span>`:''}</div>
- ${(h.ex||[]).map(e=>open?`<div class="exrow"><b>${esc(exName(e.name))}</b></div>${(e.sets||[]).map((s,j)=>`<div class="exrow"><span>${j+1}. ${esc(historySetText(e,s))}</span><span>${s.done?'✓':'○'}</span></div>`).join('')}`:`<div class="exrow"><span>${esc(exName(e.name))}</span><span class="muted">${doneSets(e).length}/${(e.sets||[]).length}</span></div>`).join('')}
- ${open?`<div class="actions"><button class="primary" onclick="repeatHistory(${i})">↻ ${mgText('Повторить','Repeat','Repetir','重复训练')}</button><button onclick="heOpen(${i})">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button class="link-danger" onclick="deleteHistory(${i})">${mgText('Удалить','Delete','Eliminar','删除')}</button></div>`:''}</div>`}).join('');
+ out+=H.slice(0,historyLimit).map((h,i)=>{const open=expandedHistory===i,date=new Date(h.date);return `<div class="card hcard"><button class="hist-head" onclick="toggleHistory(${i})" aria-expanded="${open}"><span><b>${date.toLocaleDateString(mgLocale(),{weekday:'long',day:'numeric',month:'long'})}</b><br><small class="muted">${date.toLocaleTimeString(mgLocale(),{hour:'2-digit',minute:'2-digit'})}</small></span><span class="hchev${open?' up':''}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button>
+ <div class="hist-meta"><span>⏱ ${h.durationSeconds?fmt(h.durationSeconds):'—'}</span><span>🏋️ ${nf(volumeOf(h.ex))} ${U.kg()}</span>${h.kcal?`<span>🔥 ≈${nf(h.kcal)} ${U.kcal()}</span>`:''}</div>
+ ${open?`${(h.ex||[]).map(e=>`<div class="exrow"><b>${esc(exName(e.name))}</b></div>${(e.sets||[]).map((s,j)=>`<div class="exrow"><span>${j+1}. ${esc(historySetText(e,s))}</span><span>${s.done?'✓':'○'}</span></div>`).join('')}`).join('')}<div class="actions"><button class="primary" onclick="repeatHistory(${i})">↻ ${mgText('Повторить','Repeat','Repetir','重复训练')}</button><button onclick="heOpen(${i})">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button class="link-danger" onclick="deleteHistory(${i})">${mgText('Удалить','Delete','Eliminar','删除')}</button></div>`:''}</div>`}).join('')
  if(H.length>historyLimit)out+=`<button class="ghost wide" onclick="moreHistory()">${mgText('Показать ещё','Show more','Mostrar más','显示更多')}</button>`;
  box.innerHTML=out;
- box.querySelector('.tiles').insertAdjacentHTML('afterend',periodSeg()+weightCard());
 }
 
 /* ---------- Питание ---------- */
@@ -1407,7 +1415,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.11';
+const APP_VERSION='10.12';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1637,17 +1645,30 @@ function logWeight(kg){
 function addWeight(v){if(logWeight(v))renderHistory()}
 function removeLastWeight(){state.weights.pop();const last=state.weights[state.weights.length-1];if(last)state.profile.weight=String(last.kg);save();renderHistory()}
 function weightCard(){
- const all=state.weights||[],from=since(),list=all.filter(w=>new Date(w.d+'T12:00:00')>=from);
- /* тренд: среднее за 7 дней до каждой точки */
- const trend=list.map(w=>{const t=new Date(w.d+'T12:00:00'),win=all.filter(x=>{const diff=(t-new Date(x.d+'T12:00:00'))/864e5;return diff>=0&&diff<6.5});return win.reduce((a,x)=>a+num(x.kg),0)/win.length});
- let chart=`<p class="muted">${mgText('Нужно минимум две записи за период.','At least two entries needed in this period.','Se necesitan dos registros en el periodo.','该时间段至少需要两条记录。')}</p>`;
+ const L=(a,b,c,e)=>mgText(a,b,c,e),all=state.weights||[],from=since(),list=all.filter(w=>new Date(w.d+'T12:00:00')>=from);
+ const last=all[all.length-1],goal=num(state.profile?.goal),todayDone=last&&last.d===todayKey();
+ const first=list[0]||last,delta=last&&first?num(last.kg)-num(first.kg):0;
+ const cls=Math.abs(delta)<0.05?'':(goal?((goal<num(all[0].kg)?delta<0:delta>0)?'good':'bad'):'');
+ const arrow=Math.abs(delta)<0.05?'→':delta<0?'▼':'▲';
+ let chart=`<p class="muted" style="margin:14px 0">${L('Добавьте ещё одну запись, чтобы увидеть график.','Add one more entry to see the chart.','Añade otro registro para ver el gráfico.','再添加一条记录即可查看图表。')}</p>`;
  if(list.length>1){
-  const vals=[...list.map(w=>num(w.kg)),...trend],lo=Math.min(...vals),hi=Math.max(...vals),end=new Date(todayKey()+'T12:00:00').getTime(),start=from.getTime();
-  const x=w=>6+Math.max(0,Math.min(1,(new Date(w.d+'T12:00:00')-start)/(end-start||1)))*308,y=v=>hi===lo?45:80-(v-lo)/(hi-lo)*70,delta=trend[trend.length-1]-trend[0];
-  chart=`<svg class="spark" viewBox="0 0 320 90" role="img"><polyline points="${list.map((w,i)=>x(w)+','+y(trend[i])).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${list.map(w=>`<circle cx="${x(w)}" cy="${y(num(w.kg))}" r="3" fill="var(--muted)"/>`).join('')}</svg><div class="row between muted"><span>${nf(lo,1)}–${nf(hi,1)} ${U.kg()}</span><span>${mgText('тренд','trend','tendencia','趋势')}: ${delta>0?'+':''}${nf(delta,1)} ${U.kg()}</span></div>`;
+  const trend=list.map(w=>{const t=new Date(w.d+'T12:00:00'),win=all.filter(x=>{const d=(t-new Date(x.d+'T12:00:00'))/864e5;return d>=0&&d<6.5});return win.reduce((a,x)=>a+num(x.kg),0)/win.length});
+  const vals=[...list.map(w=>num(w.kg)),...trend,...(goal&&goal>0?[goal]:[])];let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(0.4,(hi-lo)*0.12);lo-=pad;hi+=pad;
+  const W=320,H=150,pl=6,pr=40,pt=10,pb=22,end=new Date(todayKey()+'T12:00:00').getTime(),st=from.getTime();
+  const x=w=>pl+Math.max(0,Math.min(1,(new Date(w.d+'T12:00:00')-st)/(end-st||1)))*(W-pl-pr),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const grid=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${pl}" x2="${W-pr+6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${W}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${nf(v,1)}</text>`).join('');
+  const pts=list.map((w,i)=>x(w)+','+y(trend[i])).join(' '),lx=x(list[list.length-1]),fx=x(list[0]);
+  const gl=goal>0?`<line x1="${pl}" x2="${W-pr+6}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
+  const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString(mgLocale(),{day:'numeric',month:'short'});
+  chart=`<svg class="wt-chart" viewBox="0 0 ${W} ${H}" role="img">${grid}${gl}<polygon points="${fx},${H-pb} ${pts} ${lx},${H-pb}" fill="var(--accent)" opacity=".10"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${list.map(w=>`<circle cx="${x(w)}" cy="${y(num(w.kg))}" r="3" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>`).join('')}<circle cx="${lx}" cy="${y(num(list[list.length-1].kg))}" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/><text x="${pl}" y="${H-4}" font-size="11" fill="var(--muted)">${dfmt(list[0].d)}</text><text x="${W-pr+6}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--muted)">${dfmt(list[list.length-1].d)}</text></svg>`;
  }
- const last=all[all.length-1];
- return `<div class="card"><div class="row between"><h3 style="margin:0">${mgText('Вес тела','Body weight','Peso corporal','体重')}</h3><b>${last?nf(last.kg,1)+' '+U.kg():'—'}</b></div>${chart}<div class="row" style="margin-top:10px"><input style="flex:1" type="text" inputmode="none" readonly data-step="0.1" aria-label="${mgText('Вес сегодня','Weight today','Peso hoy','今日体重')}" placeholder="${mgText('Записать вес сегодня','Log today’s weight','Registrar peso de hoy','记录今日体重')}" onclick="myNumOpen(this)" onchange="addWeight(this.value)">${last?`<button class="small" onclick="removeLastWeight()">↶ ${mgText('Убрать последний','Remove last','Quitar último','删除最近')}</button>`:''}</div></div>`;
+ const startW=all.length?num(all[0].kg):0,gp=goal&&last&&startW!==goal?Math.max(0,Math.min(100,(startW-num(last.kg))/(startW-goal)*100)):0;
+ const goalRow=goal&&last?`<div class="pw-goal"><div class="row between"><span>${L('Цель','Goal','Meta','目标')} ${nf(goal,1)} ${U.kg()}</span><b>${L('осталось','left','faltan','还差')} ${nf(Math.abs(num(last.kg)-goal),1)} ${U.kg()}</b></div><div class="pw-bar"><i style="width:${gp}%"></i></div></div>`:'';
+ return `<div class="card wt-card"><h3 style="margin:0 0 6px">${L('Вес тела','Body weight','Peso corporal','体重')}</h3>
+ <div class="wt-top"><div class="wt-big">${last?nf(last.kg,1):'—'}<small>${U.kg()}</small></div>${last&&list.length>1?`<div class="wt-delta ${cls}"><span class="wt-arr">${arrow}</span>${delta>0?'+':''}${nf(delta,1)} ${U.kg()}<small>${L('за период','for period','en el periodo','本期')}</small></div>`:''}</div>
+ ${goalRow}${chart}
+ <input id="wtIn" type="text" inputmode="none" readonly data-step="0.1" value="${last?nf(last.kg,1).replace(',','.'):''}" aria-label="${L('Вес сегодня','Weight today','Peso hoy','今日体重')}" onchange="addWeight(this.value)" style="display:none">
+ <button type="button" class="primary wide wt-btn" onclick="myNumOpen(document.getElementById('wtIn'))">${todayDone?'✎ '+L('Изменить вес за сегодня','Edit today’s weight','Editar peso de hoy','修改今日体重'):'＋ '+L('Записать вес за сегодня','Log today’s weight','Registrar peso de hoy','记录今日体重')}</button></div>`;
 }
 
 /* ---------- 9.1: питание ---------- */
