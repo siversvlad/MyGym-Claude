@@ -1017,6 +1017,66 @@ function previousSets(name){
  return [];
 }
 const oneRm=s=>num(s.reps)>1?num(s.kg)*(1+Math.min(num(s.reps),12)/30):num(s.kg);
+
+/* ---------- 10.13: расчёт калорий по содержанию тренировки ---------- */
+const KM_ISO=['сгибание','разгибание','молотки','молоток','махи','разведение','сведение','бабочка','подъём на нос','подъём носк','шраги','отведение','приведение','концентрирован','кисте','пуловер','французский','подъём рук перед','подъём гантелей перед','подъём диска','подъём руки','тяга каната','тяга резинки к лицу','обратная бабочка','curl','extension','raise','fly','flye','kickback','shrug','pullover','crunch','abduction','adduction','calf'];
+const KM_BIG=['приседани','станов','жим ногами','выпад','гакк','румынск','ягодичный мост','хип-траст','зашагивани','тяга штанги','тяга т-','пендли','подтягивани','на брусьях','фермерск','жим лэндмайн','squat','deadlift','lunge','leg press','hip thrust','clean','snatch','pull-up','pullup','chin-up','dip','row','good morning','step-up'];
+let KM_GROUP=null;
+function kmGroup(name){
+ if(!KM_GROUP){KM_GROUP=new Map();try{for(const it of allItems())KM_GROUP.set(it.name,it.group)}catch(e){}}
+ return KM_GROUP.get(name)||'';
+}
+function exMet(name,phase){
+ const n=String(name).toLowerCase(),g=kmGroup(name);let m;
+ if(g==='Кор')m=3.8;
+ else if(KM_ISO.some(k=>n.includes(k))&&!KM_BIG.some(k=>n.includes(k)))m=3.8;
+ else if(KM_BIG.some(k=>n.includes(k)))m=g==='Ноги'||/станов|приседани|squat|deadlift|lunge|выпад/.test(n)?6.8:5.8;
+ else m=g==='Руки'?3.8:5.0;
+ if(phase==='warm'||phase==='cool')m=Math.min(m,3.2);
+ return m;
+}
+function cardioMet(name,s){
+ const n=String(name).toLowerCase(),min=num(s.minutes),km=num(s.km),v=min>0&&km>0?km/(min/60):0,lvl=num(s.level);
+ if(/ходьб/.test(n)&&!/бег/.test(n)){const sp=v||4.5,incl=/уклон|наклон/.test(n)&&!/без/.test(n)?1.2:0;return (0.1*sp*1000/60+3.5)/3.5+incl}
+ if(/бег|run/.test(n)&&!/лыж/.test(n)){const sp=v||8;return sp<=6.5?(0.1*sp*1000/60+3.5)/3.5:(0.2*sp*1000/60+3.5)/3.5}
+ if(/дорожк/.test(n)){const sp=v||5;return sp<=6.5?(0.1*sp*1000/60+3.5)/3.5:(0.2*sp*1000/60+3.5)/3.5}
+ if(/вело|спин|bike/.test(n))return /лёгк|спокой/.test(n)?4:Math.min(10,4.5+0.55*lvl);
+ if(/гребн/.test(n))return 7;if(/эллипс/.test(n))return 5+0.1*lvl;if(/степп|лестниц/.test(n))return 6+0.2*lvl;
+ if(/скакалк|прыжк/.test(n))return 10;if(/плаван/.test(n))return 7;if(/бокс/.test(n))return 7.5;if(/лыж/.test(n))return 7;
+ if(/лёгк|медленн|спокой/.test(n))return 3;
+ return 6;
+}
+/* Возвращает ккал по содержанию тренировки или null, если считать нечего. */
+function workoutKcalModel(ex,seconds,kg){
+ if(!kg||!(seconds>0)||!(ex||[]).length)return null;
+ const anyDone=ex.some(e=>doneSets(e).length);
+ const used=e=>{const d=doneSets(e);return d.length?d:(anyDone?[]:(e.sets||[]))};
+ if(!ex.some(e=>used(e).length))return null;
+ const rmRef=new Map(recordsFrom([...state.history,{date:new Date().toISOString(),ex}]).map(r=>[r.name,r.rm]));
+ const perMin=met=>met*3.5*kg/200;let kcal=0,busy=0;
+ for(const e of ex){
+  const kind=e.kind||'strength';
+  for(const s of used(e)){
+   if(kind==='cardio'){
+    const min=num(s.minutes);if(!(min>0))continue;
+    kcal+=hasCardioCalories(e.name)&&s.kcal!=null&&num(s.kcal)>0?num(s.kcal):perMin(cardioMet(e.name,s))*min;
+    busy+=min*60;
+   }else if(kind==='timed'){
+    const min=num(s.minutes);if(!(min>0))continue;
+    kcal+=perMin(Math.max(3.2,Math.min(4,exMet(e.name,e.phase))))*min;busy+=min*60;
+   }else{
+    const reps=Math.max(1,num(s.reps)),sec=reps*3.5+20,rm=rmRef.get(e.name)||0;
+    const rel=num(s.kg)>0&&rm>0?Math.min(1,num(s.kg)/rm):0.6;
+    const mult=Math.max(0.75,Math.min(1.25,0.75+0.5*rel));
+    kcal+=perMin(exMet(e.name,e.phase)*mult)*sec/60;busy+=sec;
+   }
+  }
+ }
+ const rest=Math.max(0,seconds-busy);
+ kcal+=perMin(2.5)*rest/60;
+ return Math.round(kcal);
+}
+
 function recordsFrom(history){
  const map=new Map();
  for(let i=history.length-1;i>=0;i--){
@@ -1145,7 +1205,7 @@ async function heOpen(i,dayStr){
  const d=new Date(heDraft.date);if(isNaN(d))return;
  heDraft.ex=heDraft.ex.filter(e=>(e.sets||[]).length);
  const kg=Number(state.profile.weight)||0,met=Number(state.profile.intensity)||4;
- if(heDraft.calorieSource!=='heart-rate'&&kg&&heDraft.durationSeconds)heDraft.kcal=Math.round(met*3.5*kg/200*heDraft.durationSeconds/60);
+ if(heDraft.calorieSource!=='heart-rate'&&kg&&heDraft.durationSeconds){const mk=heDraft.calorieSource==='MET'&&heIdx>=0?null:workoutKcalModel(heDraft.ex,heDraft.durationSeconds,kg);if(mk!=null){heDraft.kcal=mk;heDraft.calorieSource='model'}else heDraft.kcal=Math.round(met*3.5*kg/200*heDraft.durationSeconds/60)}
  heDraft.date=d.toISOString();
  if(i>=0)state.history[i]=heDraft;else state.history.push(heDraft);
  state.history.sort((a,b)=>new Date(b.date)-new Date(a.date));expandedHistory=-1;
@@ -1219,9 +1279,9 @@ async function finishWorkout(){
  }
  const seconds=elapsed(),kg=num(state.profile.weight),met=num(state.profile.intensity)||4;
  const pulse=mygymPulseCalories(seconds,kg);
- const kcal=pulse?pulse.kcal:(kg?Math.round(met*3.5*kg/200*seconds/60):null);
+ const modelKcal=pulse?null:workoutKcalModel(state.ex,seconds,kg),kcal=pulse?pulse.kcal:(modelKcal!=null?modelKcal:(kg?Math.round(met*3.5*kg/200*seconds/60):null));
  const before=new Map(recordsFrom(state.history).map(r=>[r.name,r]));
- const entry={date:new Date().toISOString(),ex:JSON.parse(JSON.stringify(state.ex)),durationSeconds:seconds,kcal,calorieSource:pulse?'heart-rate':'MET',avgHeartRate:pulse?.avg||null,maxHeartRate:pulse?.max||null,heartCoverage:pulse?.coverage||null};
+ const entry={date:new Date().toISOString(),ex:JSON.parse(JSON.stringify(state.ex)),durationSeconds:seconds,kcal,calorieSource:pulse?'heart-rate':(modelKcal!=null?'model':'MET'),avgHeartRate:pulse?.avg||null,maxHeartRate:pulse?.max||null,heartCoverage:pulse?.coverage||null};
  const records=recordsFrom([entry]).filter(r=>before.has(r.name)&&(r.kg>before.get(r.name).kg||r.rm>before.get(r.name).rm+.01));
  state.history.unshift(entry);
  mygymBleSamples=[];mygymBleSessionStart=null;state.startedAt=null;state.elapsed=0;
@@ -1415,7 +1475,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.12';
+const APP_VERSION='10.13';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
