@@ -486,6 +486,43 @@ body.as-open{overflow:hidden}
 .wt-btn{margin-top:10px;padding:15px;font-size:17px;border-radius:16px}
 .hcard .hist-head{align-items:center}
 .hchev{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;transition:transform .2s}.hchev.up{transform:rotate(180deg)}
+
+/* 10.14: замеры, фото */
+.pw-add{background:var(--accent);color:#fff;border-radius:18px;padding:8px 14px;min-height:0;font-weight:700;font-size:15px}
+.wt-tap{background:none;border:0;padding:0;min-height:0;color:inherit;text-align:left}.wt-edi{font-size:16px;color:var(--muted);margin-left:6px;font-weight:400}
+.bm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bm-tile{background:var(--card2);border-radius:14px;padding:10px 8px;text-align:left;min-height:0;display:block;color:var(--text)}
+.bm-tile small{display:block;color:var(--muted);font-size:12px}.bm-tile b{font-size:21px;display:block}.bm-tile i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--ok);margin-top:2px}.bm-tile i.u{color:var(--accent)}
+.bm-all{width:100%;margin-top:10px;background:none;border:2px solid var(--accent);color:var(--accent);border-radius:16px;padding:11px;font-weight:700;font-size:16px;min-height:0}
+.bm-inds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bm-ind{background:var(--card2);border-radius:14px;padding:11px 12px}.bm-ind small{display:block;color:var(--muted);font-size:12px}.bm-ind b{font-size:22px}.bm-ind em{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:2px}
+.bm-ind em.ok{color:var(--ok)}.bm-ind em.w{color:#c27a00}.bm-ind em.bad{color:var(--accent)}.bm-ind em.m{color:var(--muted);font-weight:500}
+.bm-photo{margin-top:10px}
+.bms,.phs{position:fixed;inset:0;z-index:9100}
+.phs{background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 30px}
+.ph-wrap{max-width:640px;margin:0 auto}
+.bm-dim{position:absolute;inset:0;background:#0006}
+.bm-panel{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:12px 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -10px 40px #0004}
+.bm-panel .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}.bm-panel h2{margin:0;font-size:24px}
+.bm-date{position:relative;display:inline-flex;gap:6px;align-items:center;background:var(--card2);border-radius:16px;padding:10px 14px;margin-top:10px;font-size:15px}.bm-date span{color:var(--muted)}
+.bm-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.bm-hist{display:flex;gap:6px;margin-top:10px}.bm-hist span{flex:1;background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}.bm-hist b{display:block;color:var(--text);font-size:16px}
+.bm-num{background:var(--card2);border-radius:20px;text-align:center;font-size:52px;font-weight:800;padding:10px;margin:12px 0 10px}.bm-num small{font-size:20px;color:var(--muted);font-weight:600}
+.bm-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bm-pad button{background:var(--card2);border-radius:14px;padding:14px 0;font-size:21px;font-weight:600;min-height:0;color:var(--text)}
+.bm-pad .z{grid-column:span 2;background:var(--text);color:var(--bg)}.bm-pad .sv{grid-column:span 2;background:var(--accent);color:#fff;font-size:17px}
+.bm-full{position:absolute;inset:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 330px;overflow:auto}
+.bms:has(.bm-full) .bm-pad{position:absolute;left:0;right:0;bottom:0;background:var(--card);padding:12px 16px calc(20px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0003;max-width:640px;margin:0 auto}
+.bm-list{background:var(--card);border-radius:26px;padding:2px 16px;margin-top:6px}
+.bm-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.bm-row:first-child{border-top:0}.bm-row>div{flex:1}.bm-row b{font-size:17px;display:block}.bm-row small{color:var(--muted);font-size:12px}
+.bm-val{background:var(--card2);border-radius:14px;padding:10px 0;width:104px;text-align:center;font-size:20px;font-weight:700}.bm-val em{font-style:normal;color:var(--muted);font-size:13px;font-weight:500}
+.bm-row.on .bm-val{outline:2.5px solid var(--accent);background:var(--card)}
+.ph-cols{display:flex;gap:8px}.ph-col{flex:1}.ph-date{text-align:center;font-weight:700;font-size:14px;margin-bottom:6px}
+.ph-img{position:relative;aspect-ratio:3/4;border-radius:14px;background:var(--card2);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:13px}.ph-img img{width:100%;height:100%;object-fit:cover}
+.ph-img em{position:absolute;bottom:6px;left:6px;background:#000a;color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:8px;padding:3px 7px}
+.ph-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#000a;color:#fff;min-height:0;padding:0;font-size:13px}
+.ph-nav{display:flex;justify-content:center;gap:10px;margin-top:8px}.ph-nav button{width:44px;height:36px;border-radius:12px;font-size:20px;min-height:0;padding:0}
+.ph-add{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
+.bm-sr{display:flex;padding:9px 0;border-top:1px solid var(--line)}.bm-sr b{flex:1;font-weight:600}.bm-sr span{font-weight:700;width:90px;text-align:right}.bm-sr i{width:30px;text-align:right;font-style:normal;color:var(--ok)}.bm-sr i.u{color:var(--accent)}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1360,14 +1397,14 @@ function sparkline(points){
 }
 function renderHistory(){
  const box=$id('historyItems'),H=state.history;
- if(!H.length){box.innerHTML=periodSeg()+weightCard()+`<div class="card empty"><b>${mgText('Пока нет тренировок','No workouts yet','Aún no hay entrenamientos','暂无训练记录')}</b>${mgText('Завершите первую тренировку — здесь появятся графики и рекорды.','Finish a workout to see charts and records.','Termina un entrenamiento para ver gráficos y récords.','完成一次训练后即可查看图表和纪录。')}</div>`;return}
+ if(!H.length){box.innerHTML=periodSeg()+weightCard()+bodyCard()+`<div class="card empty"><b>${mgText('Пока нет тренировок','No workouts yet','Aún no hay entrenamientos','暂无训练记录')}</b>${mgText('Завершите первую тренировку — здесь появятся графики и рекорды.','Finish a workout to see charts and records.','Termina un entrenamiento para ver gráficos y récords.','完成一次训练后即可查看图表和纪录。')}</div>`;return}
  const month=H.filter(h=>Date.now()-new Date(h.date)<30*864e5);
  const tile=(v,l)=>`<div class="card"><b>${v}</b><small>${l}</small></div>`;
  const daily=period===7,count=daily?7:period===30?5:13;
  const weeks=Array.from({length:count},(_,i)=>{const a=daily?new Date(new Date().setHours(0,0,0,0)):weekStart(new Date());a.setDate(a.getDate()-(daily?1:7)*(count-1-i));const b=new Date(a);b.setDate(b.getDate()+(daily?1:7));const list=H.filter(h=>{const d=new Date(h.date);return d>=a&&d<b});return {a,v:list.reduce((s,h)=>s+(chartMetric==='volume'?volumeOf(h.ex)/1000:num(h.durationSeconds)/60),0)}});
  const max=Math.max(1e-9,...weeks.map(w=>w.v));
  const records=recordsFrom(H).sort((a,b)=>b.points.length-a.points.length),shown=allRecords?records:records.slice(0,5);
- let out=periodSeg()+weightCard();
+ let out=periodSeg()+weightCard()+bodyCard();
  if(records.length)out+=`<div class="section"><h2>🏆 ${mgText('Личные рекорды','Personal records','Récords personales','个人纪录')}</h2></div><div class="card">${shown.map(r=>`<button class="record" aria-expanded="${openRecord===r.name}" onclick="toggleRecord(${esc(JSON.stringify(r.name))})"><span><span>${esc(exName(r.name))}<small>1RM ≈ ${nf(r.rm,1)} ${U.kg()}</small></span><em>${nf(r.kg,2)} × ${r.reps}</em></span>${openRecord===r.name?sparkline(r.points.filter(x=>x.t>=since())):''}</button>`).join('')}${records.length>5?`<button class="ghost wide" onclick="toggleAllRecords()">${allRecords?mgText('Свернуть','Show less','Mostrar menos','收起'):mgText('Все рекорды','All records','Todos los récords','全部纪录')+' ('+records.length+')'}</button>`:''}</div>`;
  out+=`<div class="section"><h2>${mgText('История','History','Historial','历史')}</h2></div><button type="button" class="ghost wide" style="margin-bottom:10px" onclick="heOpen(-1)">＋ ${mgText('Записать тренировку задним числом','Log a past workout','Registrar entrenamiento pasado','补记训练')}</button>`;
  out+=H.slice(0,historyLimit).map((h,i)=>{const open=expandedHistory===i,date=new Date(h.date);return `<div class="card hcard"><button class="hist-head" onclick="toggleHistory(${i})" aria-expanded="${open}"><span><b>${date.toLocaleDateString(mgLocale(),{weekday:'long',day:'numeric',month:'long'})}</b><br><small class="muted">${date.toLocaleTimeString(mgLocale(),{hour:'2-digit',minute:'2-digit'})}</small></span><span class="hchev${open?' up':''}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button>
@@ -1375,6 +1412,158 @@ function renderHistory(){
  ${open?`${(h.ex||[]).map(e=>`<div class="exrow"><b>${esc(exName(e.name))}</b></div>${(e.sets||[]).map((s,j)=>`<div class="exrow"><span>${j+1}. ${esc(historySetText(e,s))}</span><span>${s.done?'✓':'○'}</span></div>`).join('')}`).join('')}<div class="actions"><button class="primary" onclick="repeatHistory(${i})">↻ ${mgText('Повторить','Repeat','Repetir','重复训练')}</button><button onclick="heOpen(${i})">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button class="link-danger" onclick="deleteHistory(${i})">${mgText('Удалить','Delete','Eliminar','删除')}</button></div>`:''}</div>`}).join('')
  if(H.length>historyLimit)out+=`<button class="ghost wide" onclick="moreHistory()">${mgText('Показать ещё','Show more','Mostrar más','显示更多')}</button>`;
  box.innerHTML=out;
+}
+
+
+/* ---------- 10.14: замеры тела, показатели, фото прогресса ---------- */
+const BM=[
+ {k:'waist',ru:'Талия',en:'Waist',hr:'на уровне пупка, на выдохе',he:'at navel level, relaxed'},
+ {k:'chest',ru:'Грудь',en:'Chest',hr:'по самой широкой части',he:'at the widest point'},
+ {k:'hips',ru:'Ягодицы (таз)',en:'Hips',hr:'самая широкая часть',he:'at the widest point'},
+ {k:'neck',ru:'Шея',en:'Neck',hr:'под кадыком',he:'below the larynx'},
+ {k:'bicep',ru:'Бицепс',en:'Biceps',hr:'середина плеча, рука напряжена',he:'mid upper arm, flexed'},
+ {k:'thigh',ru:'Бедро',en:'Thigh',hr:'середина бедра, верх ноги',he:'mid thigh'}];
+const bmName=m=>T2(m.ru,m.en),bmHint=m=>T2(m.hr,m.he);
+const bmShort=m=>m.k==='hips'?T2('Ягодицы','Hips'):bmName(m);
+const bmDate=d=>new Date(d+'T12:00:00').toLocaleDateString(mgLocale(),{day:'numeric',month:'short'});
+const bmFmt=v=>nf(v,1);
+function bmSeries(k){return (state.body||[]).filter(e=>e[k]>0).sort((a,b)=>a.d.localeCompare(b.d)).map(e=>({d:e.d,v:num(e[k])}))}
+function bmLast(k){const s=bmSeries(k);return s.length?s[s.length-1]:null}
+function bmAt(k,d){const s=bmSeries(k);if(!s.length)return null;let r=s[0];for(const p of s)if(p.d<=d)r=p;return r.v}
+function bmDelta(k){
+ const pts=bmSeries(k),from=dayKey(since()),inP=pts.filter(p=>p.d>=from);
+ const base=inP.length>1?inP[0]:(pts.length>1?pts[pts.length-2]:null);
+ return base&&pts.length?pts[pts.length-1].v-base.v:null;
+}
+function navyFat(w,n,h,hip,sex){
+ if(!(w>0&&n>0&&h>0))return null;
+ let v;
+ if(sex==='m'){if(w-n<=0)return null;v=495/(1.0324-0.19077*Math.log10(w-n)+0.15456*Math.log10(h))-450}
+ else if(sex==='f'){if(!(hip>0)||w+hip-n<=0)return null;v=495/(1.29579-0.35004*Math.log10(w+hip-n)+0.221*Math.log10(h))-450}
+ else return null;
+ return v>2&&v<70?v:null;
+}
+function bmFatAt(d){const p=state.profile||{};return navyFat(bmAt('waist',d),bmAt('neck',d),num(p.height),bmAt('hips',d),p.sex)}
+function bmIndicators(){
+ const L=(a,b)=>T2(a,b),p=state.profile||{},h=num(p.height),wl=(state.weights||[]).slice(-1)[0],wk=wl?num(wl.kg):num(p.weight);
+ let bmi='';
+ if(h>0&&wk>0){
+  const v=wk/Math.pow(h/100,2),cat=v<18.5?L('ниже нормы','underweight'):v<25?L('норма','normal'):v<30?L('лишний вес','overweight'):L('ожирение','obesity');
+  bmi=`<div class="bm-ind"><small>${L('ИМТ','BMI')}</small><b>${nf(v,1)}</b><em class="${v>=18.5&&v<25?'ok':'w'}">${cat}</em></div>`;
+ }else bmi=`<div class="bm-ind"><small>${L('ИМТ','BMI')}</small><b>—</b><em class="m">${L('укажите рост в Профиле','set height in Profile')}</em></div>`;
+ let fat;
+ const dates=[...new Set((state.body||[]).map(e=>e.d))].sort();
+ const series=dates.map(d=>({d,v:bmFatAt(d)})).filter(x=>x.v!=null);
+ if(series.length){
+  const last=series[series.length-1],from=dayKey(since()),inP=series.filter(x=>x.d>=from),base=inP.length>1?inP[0]:(series.length>1?series[series.length-2]:null),dl=base?last.v-base.v:null;
+  fat=`<div class="bm-ind"><small>${L('Жир (US Navy)','Fat (US Navy)')}</small><b>${nf(last.v,1)} %</b>${dl!=null&&Math.abs(dl)>=0.05?`<em class="${dl<0?'ok':'bad'}">${dl<0?'▼':'▲'} ${nf(Math.abs(dl),1)} %</em>`:'<em class="m"> </em>'}</div>`;
+ }else{
+  const need=!p.sex?L('укажите пол в Профиле','set sex in Profile'):!h?L('укажите рост в Профиле','set height in Profile'):p.sex==='f'?L('нужны: шея, талия, ягодицы','need: neck, waist, hips'):L('нужны: шея и талия','need: neck and waist');
+  fat=`<div class="bm-ind"><small>${L('Жир (US Navy)','Fat (US Navy)')}</small><b>—</b><em class="m">${need}</em></div>`;
+ }
+ return `<div class="bm-inds">${bmi}${fat}</div>`;
+}
+function bodyCard(){
+ const L=(a,b)=>T2(a,b),last=(state.body||[]).map(e=>e.d).sort().slice(-1)[0];
+ const tiles=BM.map(m=>{const l=bmLast(m.k),dl=l?bmDelta(m.k):null;
+  return `<button type="button" class="bm-tile" onclick="bmOpen('${m.k}')"><small>${bmShort(m)}</small><b>${l?bmFmt(l.v):'—'}</b>${dl!=null&&Math.abs(dl)>=0.05?`<i class="${dl>0?'u':''}">${dl<0?'▼':'▲'} ${nf(Math.abs(dl),1)}</i>`:'<i class="m">&nbsp;</i>'}</button>`}).join('');
+ return `<div class="card bm-card"><div class="row between"><h3 style="margin:0">${L('Замеры тела','Body measurements')}</h3>${last?`<span class="muted" style="font-size:13px">${bmDate(last)}</span>`:''}</div>
+ <div class="bm-tiles">${tiles}</div>
+ <button type="button" class="bm-all" onclick="bmOpen(null)">＋ ${L('Записать все замеры сразу','Log all measurements')}</button>
+ ${bmIndicators()}
+ <button type="button" class="ghost wide bm-photo" onclick="phOpen()">📷 ${L('Фото прогресса · сравнить','Progress photos · compare')}</button></div>`;
+}
+let bmS=null;
+function bmCur(k){const v=bmS.vals[k];if(v!==undefined)return v===''?'—':v;const l=bmLast(k);return l?bmFmt(l.v):'—'}
+function bmOpen(key){
+ if(document.getElementById('bmSheet'))return;
+ bmS={mode:key?'one':'all',key,date:todayKey(),vals:{},act:key||'waist',buf:null};
+ const el=document.createElement('div');el.id='bmSheet';el.className='bms';document.body.appendChild(el);document.body.classList.add('as-open');bmRender();
+}
+function bmClose(){const el=document.getElementById('bmSheet');if(el)el.remove();if(!document.getElementById('phSheet'))document.body.classList.remove('as-open');bmS=null}
+function bmAct(k){bmS.act=k;bmS.buf=null;bmRender()}
+function bmDateSet(v){if(v&&v<=todayKey()){bmS.date=v;bmRender()}}
+function bmKey(c){
+ let b=bmS.buf===null?'':bmS.buf;
+ if(c==='del')b=b.slice(0,-1);
+ else if(c===','){if(!b.includes(','))b=(b||'0')+','}
+ else{if(/,\d$/.test(b)||b.replace(',','').length>=4)return;b+=c}
+ bmS.buf=b;bmS.vals[bmS.act]=b;bmRender();
+}
+function bmNext(){const i=BM.findIndex(m=>m.k===bmS.act);bmS.act=BM[(i+1)%BM.length].k;bmS.buf=null;bmRender()}
+function bmSave(){
+ const out={};for(const [k,v] of Object.entries(bmS.vals)){const n=Number(String(v).replace(',','.'));if(n>=10&&n<=250)out[k]=n}
+ if(!Object.keys(out).length){toast(T2('Введите значение','Enter a value'));return}
+ state.body=state.body||[];let e=state.body.find(x=>x.d===bmS.date);if(!e){e={d:bmS.date};state.body.push(e)}
+ Object.assign(e,out);state.body.sort((a,b)=>a.d.localeCompare(b.d));save();bmClose();renderHistory();toast(T2('Замер сохранён','Saved'));
+}
+function bmRender(){
+ const el=document.getElementById('bmSheet');if(!el||!bmS)return;
+ const L=(a,b)=>T2(a,b),one=bmS.mode==='one',today=todayKey();
+ const dtxt=bmS.date===today?L('Сегодня, ','Today, ')+new Date(bmS.date+'T12:00:00').toLocaleDateString(mgLocale(),{day:'numeric',month:'long'}):new Date(bmS.date+'T12:00:00').toLocaleDateString(mgLocale(),{day:'numeric',month:'long',year:'numeric'});
+ const chip=`<label class="bm-date">📅 <b>${dtxt}</b> <span>${L('изменить ›','change ›')}</span><input type="date" max="${today}" value="${bmS.date}" onchange="bmDateSet(this.value)"></label>`;
+ const keys=['1','2','3','del','4','5','6',',','7','8','9',one?'':'next'];
+ const pad=`<div class="bm-pad">${keys.map(c=>c===''?'<span></span>':c==='del'?`<button type="button" onclick="bmKey('del')" aria-label="⌫">⌫</button>`:c==='next'?`<button type="button" onclick="bmNext()">${L('След.','Next')}</button>`:`<button type="button" onclick="bmKey('${c}')">${c}</button>`).join('')}<button type="button" class="z" onclick="bmKey('0')">0</button><button type="button" class="sv" onclick="bmSave()">${L('Сохранить','Save')}</button></div>`;
+ if(one){
+  const m=BM.find(x=>x.k===bmS.key),ser=bmSeries(m.k),last=ser[ser.length-1];
+  el.innerHTML=`<div class="bm-dim" onclick="bmClose()"></div><div class="bm-panel"><div class="grab"></div><div class="row between"><h2>${bmName(m)}</h2><button type="button" class="as-x" onclick="bmClose()">✕</button></div>
+  <div class="muted">${last?L('Последний замер: ','Last: ')+bmFmt(last.v)+' '+L('см','cm')+' · '+bmDate(last.d):bmHint(m)}</div>${chip}
+  ${ser.length?`<div class="bm-hist">${ser.slice(-4).reverse().map(p=>`<span>${bmDate(p.d)}<b>${bmFmt(p.v)}</b></span>`).join('')}</div>`:''}
+  <div class="bm-num">${bmCur(m.k)}<small> ${L('см','cm')}</small></div>${pad}</div>`;
+ }else{
+  el.innerHTML=`<div class="bm-full"><div class="as-top"><h1>${L('Замеры','Measurements')}</h1><button type="button" class="as-x" onclick="bmClose()">✕</button></div>${chip}<div class="muted" style="font-size:12px;margin:6px 0">${L('Заполните только то, что измерили. Лента ровно, на выдохе.','Fill in only what you measured. Keep the tape level, relaxed.')}</div>
+  <div class="bm-list">${BM.map(m=>{const l=bmLast(m.k);return `<div class="bm-row${bmS.act===m.k?' on':''}" onclick="bmAct('${m.k}')"><div><b>${bmName(m)}</b><small>${bmHint(m)}${l?' · '+L('было ','was ')+bmFmt(l.v):''}</small></div><span class="bm-val">${bmCur(m.k)} <em>${L('см','cm')}</em></span></div>`}).join('')}</div></div>${pad}`;
+  el.querySelector('.bm-row.on')?.scrollIntoView({block:'nearest'});
+ }
+}
+
+/* --- фото прогресса (хранятся в IndexedDB на устройстве) --- */
+let phDB=null,phS=null;
+function phDbOpen(){return new Promise((res,rej)=>{if(phDB)return res(phDB);try{const r=indexedDB.open('mygym-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{phDB=r.result;res(phDB)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function phAll(){try{const db=await phDbOpen();return await new Promise(res=>{const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return []}}
+async function phPut(o){const db=await phDbOpen();return new Promise((res,rej)=>{const t=db.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function phRemove(id){const db=await phDbOpen();return new Promise(res=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=res;t.onerror=res})}
+function phScale(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=url})}
+async function phOpen(){
+ if(document.getElementById('phSheet'))return;
+ phS={pose:'front',all:await phAll(),L:null,R:null};
+ const el=document.createElement('div');el.id='phSheet';el.className='phs';document.body.appendChild(el);document.body.classList.add('as-open');phPose('front');
+}
+function phClose(){document.getElementById('phSheet')?.remove();if(!document.getElementById('bmSheet'))document.body.classList.remove('as-open');phS=null}
+function phList(){return phS.all.filter(p=>p.pose===phS.pose).sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id))}
+function phPose(p){phS.pose=p;const n=phList().length;phS.L=0;phS.R=Math.max(0,n-1);phRender()}
+function phMove(side,dir){const n=phList().length;phS[side]=Math.max(0,Math.min(n-1,phS[side]+dir));phRender()}
+async function phAdd(inp){
+ const f=inp.files&&inp.files[0];if(!f||!phS)return;
+ try{
+  const img=await phScale(f),d=todayKey();
+  const old=phS.all.find(p=>p.d===d&&p.pose===phS.pose);if(old){await phRemove(old.id);phS.all=phS.all.filter(p=>p!==old)}
+  const o={id:String(Date.now()),d,pose:phS.pose,img};await phPut(o);phS.all.push(o);
+  const n=phList().length;phS.R=n-1;if(phS.L>=n)phS.L=0;phRender();
+ }catch(e){toast(T2('Не удалось сохранить фото','Could not save the photo'))}
+ inp.value='';
+}
+async function phDelete(side){
+ const l=phList(),p=l[phS[side]];if(!p)return;
+ if(!await dialog({title:T2('Удалить фото?','Delete photo?'),html:`<p>${bmDate(p.d)}</p>`,ok:T2('Удалить','Delete'),cancel:cancelLabel()}))return;
+ await phRemove(p.id);phS.all=phS.all.filter(x=>x.id!==p.id);const n=phList().length;phS.L=Math.min(phS.L,Math.max(0,n-1));phS.R=Math.min(phS.R,Math.max(0,n-1));phRender();
+}
+function phNearW(d){const w=(state.weights||[]);if(!w.length)return null;let r=w[0];for(const x of w)if(x.d<=d)r=x;return num(r.kg)}
+function phRender(){
+ const el=document.getElementById('phSheet');if(!el||!phS)return;
+ const L=(a,b)=>T2(a,b),l=phList(),a=l[phS.L],b=l[phS.R],poses=[['front',L('Спереди','Front')],['side',L('Сбоку','Side')],['back',L('Сзади','Back')]];
+ const col=(p,side,tag)=>`<div class="ph-col"><div class="ph-date">${p?bmDate(p.d):'—'}</div><div class="ph-img">${p?`<img src="${p.img}" alt=""><button type="button" class="ph-del" onclick="phDelete('${side}')" aria-label="${L('Удалить','Delete')}">✕</button>`:`<span>${L('нет фото','no photo')}</span>`}<em>${tag}</em></div><div class="ph-nav"><button type="button" onclick="phMove('${side}',-1)" aria-label="‹">‹</button><button type="button" onclick="phMove('${side}',1)" aria-label="›">›</button></div></div>`;
+ let sum='';
+ if(a&&b&&a.d!==b.d){
+  const rows=[];const w1=phNearW(a.d),w2=phNearW(b.d);if(w1&&w2)rows.push([L('Вес','Weight'),w2-w1,L('кг','kg')]);
+  for(const k of ['waist','hips','bicep']){const v1=bmAt(k,a.d),v2=bmAt(k,b.d);if(v1&&v2)rows.push([bmShort(BM.find(m=>m.k===k)),v2-v1,L('см','cm')])}
+  if(rows.length)sum=`<div class="card"><h3>${L('Что изменилось','What changed')}</h3>${rows.map(r=>`<div class="bm-sr"><b>${r[0]}</b><span>${r[1]>0?'+':''}${nf(r[1],1)} ${r[2]}</span><i class="${r[1]>0?'u':''}">${Math.abs(r[1])<0.05?'':r[1]<0?'▼':'▲'}</i></div>`).join('')}</div>`;
+ }
+ el.innerHTML=`<div class="ph-wrap"><div class="as-top"><h1>${L('Фото прогресса','Progress photos')}</h1><button type="button" class="as-x" onclick="phClose()">✕</button></div>
+ <div class="seg" style="margin:6px 0">${poses.map(([k,t])=>`<button class="${phS.pose===k?'active':''}" onclick="phPose('${k}')">${t}</button>`).join('')}</div>
+ <div class="card"><div class="ph-cols">${col(a,'L',L('БЫЛО','BEFORE'))}${col(b,'R',L('СЕЙЧАС','NOW'))}</div>
+ <label class="primary wide ph-add">📷 ${L('Добавить фото за сегодня','Add today’s photo')}<input type="file" accept="image/*" hidden onchange="phAdd(this)"></label>
+ <p class="muted" style="font-size:12px;margin:8px 0 0">${L('Фото хранятся только на этом телефоне и не попадают в резервную копию JSON.','Photos stay on this phone only and are not included in the JSON backup.')}</p></div>${sum}</div>`;
 }
 
 /* ---------- Питание ---------- */
@@ -1475,7 +1664,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.13';
+const APP_VERSION='10.14';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1724,12 +1913,12 @@ function weightCard(){
  }
  const startW=all.length?num(all[0].kg):0,gp=goal&&last&&startW!==goal?Math.max(0,Math.min(100,(startW-num(last.kg))/(startW-goal)*100)):0;
  const goalRow=goal&&last?`<div class="pw-goal"><div class="row between"><span>${L('Цель','Goal','Meta','目标')} ${nf(goal,1)} ${U.kg()}</span><b>${L('осталось','left','faltan','还差')} ${nf(Math.abs(num(last.kg)-goal),1)} ${U.kg()}</b></div><div class="pw-bar"><i style="width:${gp}%"></i></div></div>`:'';
- return `<div class="card wt-card"><h3 style="margin:0 0 6px">${L('Вес тела','Body weight','Peso corporal','体重')}</h3>
- <div class="wt-top"><div class="wt-big">${last?nf(last.kg,1):'—'}<small>${U.kg()}</small></div>${last&&list.length>1?`<div class="wt-delta ${cls}"><span class="wt-arr">${arrow}</span>${delta>0?'+':''}${nf(delta,1)} ${U.kg()}<small>${L('за период','for period','en el periodo','本期')}</small></div>`:''}</div>
+ return `<div class="card wt-card"><div class="row between"><h3 style="margin:0">${L('Вес тела','Body weight','Peso corporal','体重')}</h3><button type="button" class="pw-add" onclick="weightEdit()">＋ ${L('Вес','Weight','Peso','体重')}</button></div>
+ <div class="wt-top"><button type="button" class="wt-big wt-tap" onclick="weightEdit()" aria-label="${L('Записать вес','Log weight','Registrar peso','记录体重')}">${last?nf(last.kg,1):'—'}<small>${U.kg()}</small><span class="wt-edi">✎</span></button>${last&&list.length>1?`<div class="wt-delta ${cls}"><span class="wt-arr">${arrow}</span>${delta>0?'+':''}${nf(delta,1)} ${U.kg()}<small>${L('за период','for period','en el periodo','本期')}</small></div>`:''}</div>
  ${goalRow}${chart}
- <input id="wtIn" type="text" inputmode="none" readonly data-step="0.1" value="${last?nf(last.kg,1).replace(',','.'):''}" aria-label="${L('Вес сегодня','Weight today','Peso hoy','今日体重')}" onchange="addWeight(this.value)" style="display:none">
- <button type="button" class="primary wide wt-btn" onclick="myNumOpen(document.getElementById('wtIn'))">${todayDone?'✎ '+L('Изменить вес за сегодня','Edit today’s weight','Editar peso de hoy','修改今日体重'):'＋ '+L('Записать вес за сегодня','Log today’s weight','Registrar peso de hoy','记录今日体重')}</button></div>`;
+ <input id="wtIn" type="text" inputmode="none" readonly data-step="0.1" value="${last?nf(last.kg,1).replace(',','.'):''}" aria-label="${L('Вес сегодня','Weight today','Peso hoy','今日体重')}" onchange="addWeight(this.value)" style="display:none"></div>`;
 }
+function weightEdit(){myNumOpen(document.getElementById('wtIn'))}
 
 /* ---------- 9.1: питание ---------- */
 let quickMode='recent',quickList=[];
