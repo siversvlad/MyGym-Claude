@@ -1407,7 +1407,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.10';
+const APP_VERSION='10.11';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1440,7 +1440,14 @@ function renderAbout(){
   [T2('Примерный расчёт потраченных калорий.','Estimated calories burned.')],
   [T2('Работа без интернета (кроме распознавания этикеток, штрихкодов и видео).','Works offline (except label, barcode scanning and videos).')],
   [T2('Данные хранятся на устройстве, есть резервная копия.','Data stays on your device, with backup.')]];
- box.innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">${mgText('О приложении','About the app','Acerca de la aplicación','关于应用')}</summary><div style="padding-top:12px"><p><b>${T2('MyGym — персональный дневник тренировок и питания','MyGym — your personal workout and nutrition diary')}</b>${T2(', который помогает планировать занятия, следить за нагрузками и питанием и видеть свой прогресс.',', helping you plan workouts, track loads and food, and see your progress.')}</p><p>${T2('Возможности приложения:','App features:')}</p><ul>${L.map(x=>`<li>${x[0]}</li>`).join('')}</ul><p><b>${T2('MyGym — тренируйся, питайся, записывай, прогрессируй.','MyGym — train, eat well, log, progress.')}</b></p><p class="muted">${T2('Версия','Version')} ${APP_VERSION}</p></div></details>`;
+ box.innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:16px">${mgText('О приложении','About the app','Acerca de la aplicación','关于应用')}</summary><div style="padding-top:12px"><p><b>${T2('MyGym — персональный дневник тренировок и питания','MyGym — your personal workout and nutrition diary')}</b>${T2(', который помогает планировать занятия, следить за нагрузками и питанием и видеть свой прогресс.',', helping you plan workouts, track loads and food, and see your progress.')}</p><p>${T2('Возможности приложения:','App features:')}</p><ul>${L.map(x=>`<li>${x[0]}</li>`).join('')}</ul><p><b>${T2('MyGym — тренируйся, питайся, записывай, прогрессируй.','MyGym — train, eat well, log, progress.')}</b></p><p class="muted">${T2('Версия','Version')} ${APP_VERSION}</p></div></details>
+ <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:16px">${T2('Источники и лицензии','Credits and licences')}</summary><div style="padding-top:12px;font-size:14px"><ul>
+ <li>${T2('Анимации и описания упражнений: free-exercise-db (проект yuhonas, общественное достояние).','Exercise animations and descriptions: free-exercise-db by yuhonas (public domain).')}</li>
+ <li>${T2('Данные о товарах по штрихкоду: © Open Food Facts contributors, лицензия ODbL.','Barcode product data: © Open Food Facts contributors, ODbL licence.')} <a href="https://world.openfoodfacts.org/terms-of-use" target="_blank" rel="noopener">openfoodfacts.org</a></li>
+ <li>${T2('Распознавание этикеток: Tesseract.js (Apache 2.0). Считывание штрихкодов: ZXing (Apache 2.0).','Label recognition: Tesseract.js (Apache 2.0). Barcode reading: ZXing (Apache 2.0).')}</li>
+ <li>${T2('Ссылки на видео — это поиск на YouTube, сами ролики не входят в приложение.','Video links are YouTube searches; the videos are not part of the app.')}</li>
+ <li>${T2('Значения калорий и БЖУ справочные, приложение не даёт медицинских рекомендаций.','Calorie and macro values are for reference only; the app gives no medical advice.')}</li></ul>
+ <p><a href="privacy.html" target="_blank" rel="noopener">${T2('Политика конфиденциальности','Privacy policy')}</a></p></div></details>`;
 }
 
 
