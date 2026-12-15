@@ -523,6 +523,19 @@ body.as-open{overflow:hidden}
 .ph-nav{display:flex;justify-content:center;gap:10px;margin-top:8px}.ph-nav button{width:44px;height:36px;border-radius:12px;font-size:20px;min-height:0;padding:0}
 .ph-add{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
 .bm-sr{display:flex;padding:9px 0;border-top:1px solid var(--line)}.bm-sr b{flex:1;font-weight:600}.bm-sr span{font-weight:700;width:90px;text-align:right}.bm-sr i{width:30px;text-align:right;font-style:normal;color:var(--ok)}.bm-sr i.u{color:var(--accent)}
+
+/* 10.15 */
+.as-added{background:#eef8f2;border:1.5px solid #bfe6d0;border-radius:18px;padding:10px 12px;margin:0 0 8px}
+.as-added[hidden]{display:none}
+.ad-h{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--ok,#16a36a);cursor:pointer}.ad-h span:last-child{color:var(--muted);font-weight:600;white-space:nowrap}
+.ad-l{max-height:26vh;overflow:auto;margin-top:4px}
+.ad-i{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #d5eddf;color:#111;font-size:15px}.ad-i:first-child{border-top:0}
+.ad-i b{flex:1;font-weight:600}.ad-i em{font-style:normal;color:#6b7078;font-size:13px}
+.ad-i button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:transparent;color:#6b7078;font-size:17px}
+.ad-i.new{background:#d9f3e4;margin:0 -6px;padding:7px 6px;border-radius:10px}
+.as-in{font-style:normal;color:var(--ok,#16a36a);font-size:12px;font-weight:700;margin-left:6px}
+.aq-big input{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;width:60%;text-align:center;background:transparent;border:0;color:var(--text);padding:0;min-height:0;caret-color:transparent}
+.aq-hint{text-align:center;color:var(--muted);font-size:13px;margin:-2px 0 4px}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1614,7 +1627,7 @@ function foodOptions(){
  if(!q&&foodCategory==='recent')matches.sort((a,b)=>recent.indexOf(foodNormalizeName(a.food[0]))-recent.indexOf(foodNormalizeName(b.food[0])));
  if(!q&&foodCategory==='frequent')matches.sort((a,b)=>freq.indexOf(foodNormalizeName(a.food[0]))-freq.indexOf(foodNormalizeName(b.food[0])));
  const top=box.scrollTop;
- box.innerHTML=matches.slice(0,80).map(({food:x,key})=>`<div class="food-result-line" ontouchstart="foodSwipeStart(event,this)" ontouchmove="foodSwipeMove(event,this)" ontouchend="foodSwipeEnd(event,this)" onclick="foodRowClick(event)"><div class="food-result-actions"><button type="button" class="food-action-edit" onclick="foodOpenEditor('edit','${key}')">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button type="button" class="food-action-delete" onclick="foodDeleteCatalog('${key}')">${mgText('Удалить','Delete','Eliminar','删除')}</button></div><div class="food-result-front"><button type="button" class="food-result ${foodSelectedKey===key?'selected':''}" onclick="foodSelect('${key}')"><span>${esc(foodDisplayName(x[0]))}</span><small>${num(x[1])} ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(x[2],1)} · ${mgText('Ж','F','G','脂')} ${nf(x[3],1)} · ${mgText('У','C','C','碳')} ${nf(x[4],1)}<br>100 ${U.g()}</small></button></div></div>`).join('')||`<div class="food-empty">${mgText('Ничего не найдено. Добавьте свой продукт.','No results. Add a custom food.','Sin resultados. Añade tu alimento.','未找到，请添加自定义食物。')}</div>`;
+ box.innerHTML=matches.slice(0,80).map(({food:x,key})=>`<div class="food-result-line" ontouchstart="foodSwipeStart(event,this)" ontouchmove="foodSwipeMove(event,this)" ontouchend="foodSwipeEnd(event,this)" onclick="foodRowClick(event)"><div class="food-result-actions"><button type="button" class="food-action-edit" onclick="foodOpenEditor('edit','${key}')">✎ ${mgText('Изменить','Edit','Editar','编辑')}</button><button type="button" class="food-action-delete" onclick="foodDeleteCatalog('${key}')">${mgText('Удалить','Delete','Eliminar','删除')}</button></div><div class="food-result-front"><button type="button" class="food-result ${foodSelectedKey===key?'selected':''}" onclick="foodSelect('${key}')"><span>${esc(foodDisplayName(x[0]))}${addMark(x[0])}</span><small>${num(x[1])} ${U.kcal()} · ${mgText('Б','P','P','蛋')} ${nf(x[2],1)} · ${mgText('Ж','F','G','脂')} ${nf(x[3],1)} · ${mgText('У','C','C','碳')} ${nf(x[4],1)}<br>100 ${U.g()}</small></button></div></div>`).join('')||`<div class="food-empty">${mgText('Ничего не найдено. Добавьте свой продукт.','No results. Add a custom food.','Sin resultados. Añade tu alimento.','未找到，请添加自定义食物。')}</div>`;
  box.scrollTop=top;
  chosen.innerHTML=selected?`<b>✓ ${esc(foodDisplayName(selected.food[0]))}</b><small>${num(selected.food[1])} ${U.kcal()} / 100 ${U.g()}</small>`:`<small>${mgText('Выберите продукт. Свайп по строке — изменить или удалить.','Pick a food. Swipe a row to edit or delete.','Elige un alimento. Desliza para editar o eliminar.','选择食物。左右滑动可编辑或删除。')}</small>`;
  foodPreview();
@@ -1664,7 +1677,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.14';
+const APP_VERSION='10.15';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -2421,6 +2434,7 @@ function addOpen(m){
  addMeal=m;addSel=null;foodSelectedKey=null;if(foodOpenMeal!==m){foodOpenMeal=m;renderFood()}
  const L=(a,b,c,e)=>mgText(a,b,c,e),el=document.createElement('div');el.id='addSheet';el.className='as';
  el.innerHTML=`<div class="as-top"><h1 id="asTitle"></h1><button type="button" class="as-done" id="asDone" onclick="addClose()"></button></div><div class="as-sub" id="asSub"></div>
+ <div class="as-added" id="asAdded" hidden></div>
  <div class="fw-acts3 as-meth"><button type="button" onclick="voiceOpen(addMeal)">${IC.mic}<span>${L('Голосом','Voice','Voz','语音')}</span></button><button type="button" onclick="labelOpen(addMeal)">${IC.label}<span>${L('Этикетка','Label','Etiqueta','标签')}</span></button><button type="button" onclick="barcodeOpen(addMeal)">${IC.bar}<span>${L('Штрихкод','Barcode','Código','条码')}</span></button></div>
  <div class="as-srch"><input id="foodSearch" type="search" autocomplete="off" placeholder="🔍 ${L('Найти продукт вручную','Search food manually','Buscar alimento','手动搜索食物')}" oninput="foodSelectedKey=null;foodOptions()"></div>
  <div id="foodCategories" class="food-categories"></div>
@@ -2431,12 +2445,26 @@ function addOpen(m){
  addRefreshHead();foodOptions();
 }
 function addClose(){const el=document.getElementById('addSheet');if(el)el.remove();document.body.classList.remove('as-open');addSel=null;foodSelectedKey=null;renderFood()}
+let addStripOpen=true,addNewIdx=-1;
+function addMark(name){
+ if(!document.getElementById('addSheet')||!addMeal)return '';
+ const n=foodNormalizeName(name),q=foodDay().items.filter(x=>x.meal===addMeal&&foodNormalizeName(x.name)===n).reduce((a,x)=>a+num(x.qty),0);
+ return q?` <em class="as-in">✓ ${nf(q)} ${U.g()}</em>`:'';
+}
+function addStripToggle(){addStripOpen=!addStripOpen;addRefreshHead()}
+function addRemoveAt(i){const it=foodDay().items[i];if(!it)return;foodDay().items.splice(i,1);if(addNewIdx===i)addNewIdx=-1;else if(addNewIdx>i)addNewIdx--;save();renderFood();addRefreshHead();foodOptions()}
 function addRefreshHead(){
  const el=document.getElementById('addSheet');if(!el||!addMeal)return;
- const its=foodDay().items.filter(x=>x.meal===addMeal),kc=its.reduce((a,x)=>a+num(x.values[0])*x.qty/100,0);
+ const all=foodDay().items,L=(a,b,c,e)=>mgText(a,b,c,e);
+ const its=all.map((x,i)=>[x,i]).filter(p=>p[0].meal===addMeal),kc=its.reduce((a,p)=>a+num(p[0].values[0])*p[0].qty/100,0);
  el.querySelector('#asTitle').textContent=`${MEAL_ICON[addMeal]} ${mealLabel(addMeal)}`;
- el.querySelector('#asDone').textContent=`${mgText('Готово','Done','Listo','完成')}${its.length?' · '+its.length:''}`;
- el.querySelector('#asSub').textContent=`${nf(kc)} ${U.kcal()} · ${mgText('выберите способ или найдите продукт','pick a method or search a food','elige un método o busca','选择方式或搜索食物')}`;
+ el.querySelector('#asDone').textContent=L('Готово','Done','Listo','完成');
+ el.querySelector('#asSub').textContent=L('выберите способ или найдите продукт','pick a method or search a food','elige un método o busca','选择方式或搜索食物');
+ const box=el.querySelector('#asAdded');
+ if(!its.length){box.hidden=true;box.innerHTML='';return}
+ box.hidden=false;
+ box.innerHTML=`<div class="ad-h" onclick="addStripToggle()"><span>✓ ${L('В','Added to','Añadido a','已添加到')} ${esc(mealLabel(addMeal).toLowerCase())} ${L('добавлено','','','')} · ${its.length} · ${nf(kc)} ${U.kcal()}</span><span>${addStripOpen?L('свернуть','hide','ocultar','收起')+' ▴':L('показать','show','ver','展开')+' ▾'}</span></div>`+
+ (addStripOpen?`<div class="ad-l">${its.slice().reverse().map(([x,i])=>`<div class="ad-i${i===addNewIdx?' new':''}"><b>${esc(foodDisplayName(x.name))}</b><em>${nf(x.qty)} ${U.g()} · ${nf(num(x.values[0])*x.qty/100)} ${U.kcal()}</em><button type="button" aria-label="${L('Убрать','Remove','Quitar','移除')}" onclick="addRemoveAt(${i})">✕</button></div>`).join('')}</div>`:'');
 }
 function addPick(key){
  const row=foodCatalogRows().find(o=>o.key===key);if(!row)return;
@@ -2448,7 +2476,7 @@ function addQtyRender(){
  box.hidden=false;
  box.innerHTML=`<div class="aq-top"><button type="button" class="as-x" onclick="addUnpick()" aria-label="${L('Назад','Back','Atrás','返回')}">‹</button><h2>${L('Сколько?','How much?','¿Cuánto?','多少？')}</h2><button type="button" class="as-x" onclick="addClose()" aria-label="${L('Закрыть','Close','Cerrar','关闭')}">✕</button></div>
  <div class="aq-name"><b>${esc(foodDisplayName(x[0]))}</b><small>${num(x[1])} ${U.kcal()} / 100 ${U.g()} · ${mealLabel(addMeal)}</small></div>
- <div class="aq-big"><span id="aqN"></span><small>${U.g()}</small></div>
+ <div class="aq-big"><input id="aqN" type="text" inputmode="none" readonly data-step="10" onclick="myNumOpen(this)" onchange="addSetQty(Number(String(this.value).replace(',','.'))||addQty)" value="100"><small>${U.g()}</small></div><div class="aq-hint">✎ ${L('Нажмите на число, чтобы ввести точно','Tap the number to type an exact value','Toca el número para escribir un valor exacto','点击数字可精确输入')}</div>
  <div class="aq-row"><button type="button" class="aq-pm" data-d="-10" aria-label="−10">−</button><div class="aq-q">${AQ_PRESETS.map(q=>`<button type="button" data-q="${q}" onclick="addSetQty(${q})">${q}</button>`).join('')}</div><button type="button" class="aq-pm" data-d="10" aria-label="+10">+</button></div>
  <div class="aq-mac" id="aqMac"></div>
  <div class="fat-row"><label class="fat">🕘 ${L('Время приёма','Meal time','Hora de la comida','用餐时间')}: <b id="fatLabel">${foodAddTimeLabel()}</b><input type="time" id="fat" value="${foodAddTime||''}" onchange="foodSetAddTime(this.value)"></label><button type="button" id="fatClear" class="fat-x" style="${foodAddTime?'':'display:none'}" onclick="document.getElementById('fat').value='';foodSetAddTime('')">×</button></div>
@@ -2462,7 +2490,7 @@ function addQtyRender(){
 }
 function addSetQty(q){
  addQty=Math.max(1,Math.round(q));const row=foodCatalogRows().find(o=>o.key===addSel);if(!row)return;const x=row.food,k=addQty/100;
- const n=document.getElementById('aqN');if(n)n.textContent=addQty;
+ const n=document.getElementById('aqN');if(n)n.value=addQty;
  document.querySelectorAll('#asQty .aq-q button').forEach(b=>b.classList.toggle('on',Number(b.dataset.q)===addQty));
  const m=document.getElementById('aqMac');
  if(m)m.innerHTML=`<div><b>${nf(x[1]*k)}</b>${U.kcal()}</div><div><b>${nf(x[2]*k,1)}</b>${mgText('белки','protein','proteína','蛋白质')}</div><div><b>${nf(x[3]*k,1)}</b>${mgText('жиры','fat','grasa','脂肪')}</div><div><b>${nf(x[4]*k,1)}</b>${mgText('углев.','carbs','carbos','碳水')}</div>`;
@@ -2470,7 +2498,7 @@ function addSetQty(q){
 function addUnpick(){addSel=null;const b=document.getElementById('asQty');if(b){b.hidden=true;b.innerHTML=''}}
 function addCommit(more){
  const row=foodCatalogRows().find(o=>o.key===addSel);if(!row||!(addQty>0))return;const x=row.food;
- foodDay().items.push({name:x[0],values:x.slice(1),qty:addQty,meal:addMeal});save();renderFood();
+ foodDay().items.push({name:x[0],values:x.slice(1),qty:addQty,meal:addMeal});addNewIdx=foodDay().items.length-1;save();renderFood();addRefreshHead();
  toast(`✓ ${foodDisplayName(x[0])} · ${addQty} ${U.g()}`);
  if(more){addUnpick();const s=document.getElementById('foodSearch');if(s){s.value='';s.focus()}foodSelectedKey=null;foodOptions()}else addClose();
 }
