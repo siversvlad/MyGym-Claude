@@ -579,6 +579,20 @@ body.as-open{overflow:hidden}
 .fx-card button{background:var(--card2)!important;border-radius:16px;font-size:20px;font-weight:700}
 #focusBody h2{text-align:center;font-size:28px;line-height:1.15;margin:10px 0 4px}
 #focusBody .primary.big{padding:20px;font-size:21px;border-radius:22px}
+
+.fx-stage{min-height:200px}
+.fx-ph{height:200px;margin:0 auto;max-width:300px;border-radius:26px;background:var(--card);display:grid;place-items:center;color:var(--muted)}.fx-ph svg{width:84px;height:84px;stroke-width:1.4}
+
+/* 10.20 */
+.fx-stage{min-height:0!important}
+.fx-media{position:relative;cursor:pointer}
+.fx-play{position:absolute;right:calc(50% - 150px + 10px);bottom:18px;background:rgba(0,0,0,.66);color:#fff;border-radius:16px;padding:7px 12px 7px 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.fx-play b{display:inline-grid;place-items:center;width:24px;height:17px;background:#f00;border-radius:5px;font-size:9px}
+.fx-row{display:flex;align-items:center;gap:10px;margin-top:10px}.fx-row h2{flex:1;margin:0!important}
+.fx-row .fx-nav{position:static!important;transform:none!important;flex:none;display:grid;place-items:center}
+.fx-row .fx-nav:active{transform:scale(.94)!important}
+.fx-yb{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:18px;padding:14px;margin-bottom:10px;color:var(--text);text-decoration:none}
+.fx-yb svg{width:46px;height:33px;flex:none}.fx-yb b{font-size:17px;display:block}.fx-yb small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.fx-yb em{margin-left:auto;font-style:normal;color:var(--muted);font-size:24px}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1720,7 +1734,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.18';
+const APP_VERSION='10.20';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1938,7 +1952,7 @@ function renderFocus(){
  const dots=tot>1?`<div class="fx-dots">${state.ex.map((x,k)=>`<i class="${k===cur?'on':x.sets.length&&x.sets.every(v=>v.done)?'d':''}"></i>`).join('')}</div>`:'';
  const pills=`<div class="fx-sets">${e.sets.map((v,k)=>`<i class="${v.done?'d':k===j?'on':''}"></i>`).join('')}</div>`;
  const stp=(key,label,step)=>`<div class="stepper fx-card"><small>${label}</small><div><button onclick="focusStep('${key}',-${step})">−${nf(step,2)}</button><input type="text" inputmode="none" readonly data-step="${step}" onclick="myNumOpen(this)" onchange="focusType('${key}',this.value)" value="${num(s&&s[key])}"><button onclick="focusStep('${key}',${step})">+${nf(step,2)}</button></div></div>`;
- box.innerHTML=`<div class="fx-count"><span>${L('Упражнение','Exercise','Ejercicio','动作')} ${cur+1} ${L('из','of','de','/')} ${tot}</span></div>${dots}<div class="fx-stage">${exAnim(e.name,'small')}${tot>1?`<button class="fx-nav l" onclick="focusMove(-1)" aria-label="${L('Предыдущее','Previous','Anterior','上一个')}">‹</button><button class="fx-nav r" onclick="focusMove(1)" aria-label="${L('Следующее','Next','Siguiente','下一个')}">›</button>`:''}</div>${tot>1?`<div class="fx-hint">← ${L('свайп или стрелки — другое упражнение','swipe or arrows — other exercise','desliza o flechas — otro ejercicio','滑动或箭头切换动作')} →</div>`:''}<h2>${esc(exName(e.name))}</h2>${s?`${pills}<p class="fx-sub">${L('Подход','Set','Serie','组')} ${j+1} ${L('из','of','de','/')} ${e.sets.length}${prev&&kind==='strength'?` · ${L('было','previous','anterior','上次')} ${nf(prev.kg,2)}×${num(prev.reps)}`:''}</p>${kind==='strength'?stp('kg',U.kg().toUpperCase(),2.5)+stp('reps',L('ПОВТОРЫ','REPS','REPS','次数'),1):stp('minutes',U.min().toUpperCase(),1)}<button class="primary wide big" onclick="focusDone()">✓ ${L('Выполнено','Done','Hecho','完成')}</button>${next?`<p class="fx-sub">${L('Дальше','Next','Siguiente','下一组')}: ${esc(next)}</p>`:''}`:`<div class="empty"><b>✓ ${L('Все подходы выполнены','All sets done','Series completadas','全部完成')}</b></div>${nextOpen()?`<button class="primary wide big" onclick="focusEx=nextOpen();renderFocus()">${L('Следующее упражнение','Next exercise','Siguiente ejercicio','下一个动作')}</button>`:`<button class="primary wide big" onclick="closeFocus()">${L('К тренировке','Back to workout','Volver','返回训练')}</button>`}`}`;
+ box.innerHTML=`<div class="fx-count"><span>${L('Упражнение','Exercise','Ejercicio','动作')} ${cur+1} ${L('из','of','de','/')} ${tot}</span></div>${dots}<div class="fx-stage"><div class="fx-media" onclick="fxVideo()" role="button" aria-label="YouTube">${exAnim(e.name,'small')||`<div class="fx-ph">${kind==='strength'?IC.dumb:IC.shoe}</div>`}<span class="fx-play"><b>▶</b>${L('Видео','Video','Vídeo','视频')}</span></div></div><div class="fx-row">${tot>1?`<button class="fx-nav" onclick="focusMove(-1)" aria-label="${L('Предыдущее','Previous','Anterior','上一个')}">‹</button>`:''}<h2>${esc(exName(e.name))}</h2>${tot>1?`<button class="fx-nav" onclick="focusMove(1)" aria-label="${L('Следующее','Next','Siguiente','下一个')}">›</button>`:''}</div>${s?`${pills}<p class="fx-sub">${L('Подход','Set','Serie','组')} ${j+1} ${L('из','of','de','/')} ${e.sets.length}${prev&&kind==='strength'?` · ${L('было','previous','anterior','上次')} ${nf(prev.kg,2)}×${num(prev.reps)}`:''}</p>${kind==='strength'?stp('kg',U.kg().toUpperCase(),2.5)+stp('reps',L('ПОВТОРЫ','REPS','REPS','次数'),1):stp('minutes',U.min().toUpperCase(),1)}<button class="primary wide big" onclick="focusDone()">✓ ${L('Выполнено','Done','Hecho','完成')}</button>${next?`<p class="fx-sub">${L('Дальше','Next','Siguiente','下一组')}: ${esc(next)}</p>`:''}`:`<div class="empty"><b>✓ ${L('Все подходы выполнены','All sets done','Series completadas','全部完成')}</b></div>${nextOpen()?`<button class="primary wide big" onclick="focusEx=nextOpen();renderFocus()">${L('Следующее упражнение','Next exercise','Siguiente ejercicio','下一个动作')}</button>`:`<button class="primary wide big" onclick="closeFocus()">${L('К тренировке','Back to workout','Volver','返回训练')}</button>`}`}`;
 }
 
 /* ---------- 9.1: периоды, вес тела ---------- */
@@ -2583,6 +2597,20 @@ function mgSettingsSet(o){
  try{for(const k of MG_SETTING_KEYS){if(typeof o[k]==='string'&&localStorage.getItem(k)!==o[k]){localStorage.setItem(k,o[k]);changed=true}}}catch(e){}
  if(changed)setTimeout(()=>location.reload(),700);
 }
+
+/* 10.20: видео из экрана подхода */
+function fxVideo(){
+ if(document.getElementById('fxVid')||!focusEx)return;
+ const name=focusEx.name,id=exId(name),en=(id||name).replace(/_\d*$/,'').replace(/[_-]+/g,' ').trim(),L=(a,b,c,d)=>mgText(a,b,c,d);
+ const ru=exName(name)+' '+L('техника выполнения','proper form','técnica correcta','正确姿势'),yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+ const logo='<svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12" fill="#f00"/><path d="M27 14l20 10-20 10z" fill="#fff"/></svg>';
+ const el=document.createElement('div');el.id='fxVid';el.className='st-ov';
+ el.innerHTML=`<div class="st-bg" onclick="fxVideoClose()"></div><div class="st-p"><div class="st-top"><h2>${L('Как делать упражнение','How to do it','Cómo hacerlo','动作教程')}</h2><button type="button" class="as-x" onclick="fxVideoClose()">✕</button></div><p class="fx-sub" style="text-align:left;margin:0 0 12px">${esc(exName(name))} · ${L('откроется YouTube','opens YouTube','se abre YouTube','将打开 YouTube')}</p>
+ <a class="fx-yb" href="${yt(ru)}" target="_blank" rel="noopener" onclick="setTimeout(fxVideoClose,300)">${logo}<div><b>${L('Видео на русском','Video in Russian','Vídeo en ruso','俄语视频')}</b><small>${L('поиск: техника выполнения','search: proper form','búsqueda: técnica','搜索：正确姿势')}</small></div><em>›</em></a>
+ <a class="fx-yb" href="${yt(en+' exercise proper form')}" target="_blank" rel="noopener" onclick="setTimeout(fxVideoClose,300)">${logo}<div><b>Video in English</b><small>search: exercise proper form</small></div><em>›</em></a></div>`;
+ document.body.appendChild(el);
+}
+function fxVideoClose(){const el=document.getElementById('fxVid');if(el)el.remove()}
 
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
