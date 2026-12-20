@@ -593,6 +593,21 @@ body.as-open{overflow:hidden}
 .fx-row .fx-nav:active{transform:scale(.94)!important}
 .fx-yb{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:18px;padding:14px;margin-bottom:10px;color:var(--text);text-decoration:none}
 .fx-yb svg{width:46px;height:33px;flex:none}.fx-yb b{font-size:17px;display:block}.fx-yb small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.fx-yb em{margin-left:auto;font-style:normal;color:var(--muted);font-size:24px}
+
+/* 10.21 */
+.wt-chart{cursor:pointer}
+.wh-link{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin-top:10px;padding:13px 0 2px;min-height:0;color:var(--text);font:inherit;text-align:left}
+.wh-link b{font-size:16px}.wh-link span{color:var(--muted);font-size:14px;font-weight:500}.wh-link em{font-style:normal;font-size:22px;color:var(--muted);margin-left:6px}
+.wh-p{max-height:88vh;overflow:auto}
+.wh-seg{display:flex;gap:6px;margin-bottom:10px}.wh-seg button{flex:1;background:var(--card2);border-radius:14px;padding:9px 0;font-weight:600;font-size:14px;min-height:0}.wh-seg button.on{background:var(--text);color:var(--card)}
+.wh-add{width:100%;border:2px dashed var(--accent);background:transparent;color:var(--accent);border-radius:18px;padding:13px;font-weight:700;margin-bottom:10px}
+.wh-list{background:var(--card2);border-radius:20px;overflow:hidden}
+.wh-row{display:flex;align-items:center;width:100%;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 16px;min-height:0;color:var(--text);font:inherit;text-align:left}.wh-row:first-child{border-top:0}
+.wh-dt{flex:1}.wh-dt b{display:block;font-size:16px}.wh-dt small{color:var(--muted);font-size:12px}
+.wh-kg{font-size:22px;font-weight:800;margin-right:10px}.wh-d{width:64px;text-align:right;font-weight:700;font-size:14px}.wh-d.dn{color:var(--ok)}.wh-d.up{color:#e4152a}.wh-d.eq{color:var(--muted)}
+.wh-row em{font-style:normal;color:var(--muted);font-size:18px;margin-left:8px}
+.wh-date{position:relative}.wh-date b{display:block;font-size:17px;margin-top:6px}.wh-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.wh-del{width:100%;background:transparent;color:#e4152a;font-weight:700;margin-top:6px;min-height:0;padding:12px}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1734,7 +1749,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.20';
+const APP_VERSION='10.21';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1983,13 +1998,14 @@ function weightCard(){
   const pts=list.map((w,i)=>x(w)+','+y(trend[i])).join(' '),lx=x(list[list.length-1]),fx=x(list[0]);
   const gl=goal>0?`<line x1="${pl}" x2="${W-pr+6}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
   const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString(mgLocale(),{day:'numeric',month:'short'});
-  chart=`<svg class="wt-chart" viewBox="0 0 ${W} ${H}" role="img">${grid}${gl}<polygon points="${fx},${H-pb} ${pts} ${lx},${H-pb}" fill="var(--accent)" opacity=".10"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${list.map(w=>`<circle cx="${x(w)}" cy="${y(num(w.kg))}" r="3" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>`).join('')}<circle cx="${lx}" cy="${y(num(list[list.length-1].kg))}" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/><text x="${pl}" y="${H-4}" font-size="11" fill="var(--muted)">${dfmt(list[0].d)}</text><text x="${W-pr+6}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--muted)">${dfmt(list[list.length-1].d)}</text></svg>`;
+  chart=`<svg class="wt-chart" onclick="whOpen()" viewBox="0 0 ${W} ${H}" role="img">${grid}${gl}<polygon points="${fx},${H-pb} ${pts} ${lx},${H-pb}" fill="var(--accent)" opacity=".10"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${list.map(w=>`<circle cx="${x(w)}" cy="${y(num(w.kg))}" r="3" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>`).join('')}<circle cx="${lx}" cy="${y(num(list[list.length-1].kg))}" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/><text x="${pl}" y="${H-4}" font-size="11" fill="var(--muted)">${dfmt(list[0].d)}</text><text x="${W-pr+6}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--muted)">${dfmt(list[list.length-1].d)}</text></svg>`;
  }
  const startW=all.length?num(all[0].kg):0,gp=goal&&last&&startW!==goal?Math.max(0,Math.min(100,(startW-num(last.kg))/(startW-goal)*100)):0;
  const goalRow=goal&&last?`<div class="pw-goal"><div class="row between"><span>${L('Цель','Goal','Meta','目标')} ${nf(goal,1)} ${U.kg()}</span><b>${L('осталось','left','faltan','还差')} ${nf(Math.abs(num(last.kg)-goal),1)} ${U.kg()}</b></div><div class="pw-bar"><i style="width:${gp}%"></i></div></div>`:'';
  return `<div class="card wt-card"><div class="row between"><h3 style="margin:0">${L('Вес тела','Body weight','Peso corporal','体重')}</h3><button type="button" class="pw-add" onclick="weightEdit()">＋ ${L('Вес','Weight','Peso','体重')}</button></div>
  <div class="wt-top"><button type="button" class="wt-big wt-tap" onclick="weightEdit()" aria-label="${L('Записать вес','Log weight','Registrar peso','记录体重')}">${last?nf(last.kg,1):'—'}<small>${U.kg()}</small><span class="wt-edi">✎</span></button>${last&&list.length>1?`<div class="wt-delta ${cls}"><span class="wt-arr">${arrow}</span>${delta>0?'+':''}${nf(delta,1)} ${U.kg()}<small>${L('за период','for period','en el periodo','本期')}</small></div>`:''}</div>
  ${goalRow}${chart}
+ ${all.length?`<button type="button" class="wh-link" onclick="whOpen()"><b>${L('История измерений','Weight history','Historial de peso','体重记录')}</b><span>${all.length} ${L('записей','entries','registros','条')}<em>›</em></span></button>`:''}
  <input id="wtIn" type="text" inputmode="none" readonly data-step="0.1" value="${last?nf(last.kg,1).replace(',','.'):''}" aria-label="${L('Вес сегодня','Weight today','Peso hoy','今日体重')}" onchange="addWeight(this.value)" style="display:none"></div>`;
 }
 function weightEdit(){myNumOpen(document.getElementById('wtIn'))}
@@ -2611,6 +2627,42 @@ function fxVideo(){
  document.body.appendChild(el);
 }
 function fxVideoClose(){const el=document.getElementById('fxVid');if(el)el.remove()}
+
+/* ---------- 10.21: история веса ---------- */
+let whS={range:'all',edit:null};
+function whOpen(){if(document.getElementById('whSheet'))return;whS={range:'all',edit:null};const el=document.createElement('div');el.id='whSheet';el.className='st-ov wh-ov';document.body.appendChild(el);whRender()}
+function whClose(){const el=document.getElementById('whSheet');if(el)el.remove()}
+function whRange(r){whS.range=r;whRender()}
+function whFmt(d){const t=new Date(d+'T12:00:00');return{day:t.toLocaleDateString(mgLocale(),{day:'numeric',month:'short'}),wd:t.toLocaleDateString(mgLocale(),{weekday:'long'})}}
+function whRender(){
+ const el=document.getElementById('whSheet');if(!el)return;
+ const L=(a,b,c,e)=>mgText(a,b,c,e),all=state.weights||[],today=todayKey();
+ if(whS.edit){
+  const ed=whS.edit,f=whFmt(ed.d);
+  el.innerHTML=`<div class="st-bg" onclick="whBack()"></div><div class="st-p"><div class="st-top"><h2>${ed.orig?L('Изменить запись','Edit entry','Editar registro','编辑记录'):L('Вес за другую дату','Weight for another date','Peso de otra fecha','其他日期体重')}</h2><button type="button" class="as-x" onclick="whBack()">✕</button></div>
+  <div class="st-f"><label class="wh-date"><small>${L('Дата','Date','Fecha','日期')}</small><b>${f.day}, ${f.wd}</b><input type="date" max="${today}" value="${ed.d}" onchange="whDate(this.value)"></label><label><small>${U.kg()}</small><input id="whKg" type="text" inputmode="none" readonly data-step="0.1" onclick="myNumOpen(this)" onchange="whS.edit.kg=this.value" value="${ed.kg?nf(ed.kg,1).replace(',','.'):''}" placeholder="0.0"></label></div>
+  <p class="st-est">${all.some(w=>w.d===ed.d&&w.d!==(ed.orig||''))?L('За эту дату уже есть запись, она будет заменена','An entry for this date exists and will be replaced','Ya hay un registro en esta fecha; se reemplazará','该日期已有记录，将被替换'):''}&nbsp;</p>
+  <button type="button" class="primary wide" onclick="whSave()">${L('Сохранить','Save','Guardar','保存')}</button>${ed.orig?`<button type="button" class="wh-del" onclick="whDelete()">${L('Удалить запись','Delete entry','Eliminar registro','删除记录')}</button>`:''}</div>`;
+  return;
+ }
+ const days=whS.range==='month'?31:whS.range==='3m'?93:99999,from=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+ const goal=num(state.profile?.goal),startW=all.length?num(all[0].kg):0;
+ const rows=all.map((w,i)=>({w,prev:i?all[i-1]:null})).filter(r=>r.w.d>=from).reverse();
+ el.innerHTML=`<div class="st-bg" onclick="whClose()"></div><div class="st-p wh-p"><div class="st-top"><h2>${L('История веса','Weight history','Historial de peso','体重记录')}</h2><button type="button" class="as-x" onclick="whClose()">✕</button></div>
+ <div class="bm-seg wh-seg">${[['all',L('Все','All','Todo','全部')],['month',L('Месяц','Month','Mes','月')],['3m',L('3 месяца','3 months','3 meses','3个月')]].map(([k,t])=>`<button type="button" class="${whS.range===k?'on':''}" onclick="whRange('${k}')">${t}</button>`).join('')}</div>
+ <button type="button" class="wh-add" onclick="whStart(null)">＋ ${L('Записать вес за другую дату','Log weight for another date','Registrar peso de otra fecha','补记其他日期体重')}</button>
+ <div class="wh-list">${rows.length?rows.map(({w,prev})=>{const f=whFmt(w.d),d=prev?num(w.kg)-num(prev.kg):null,dn=d!==null&&Math.abs(d)>=0.05,good=goal&&startW?(goal<startW?d<0:d>0):d<0;
+  return `<button type="button" class="wh-row" onclick="whStart('${w.d}')"><span class="wh-dt"><b>${w.d===today?L('Сегодня','Today','Hoy','今天')+', ':''}${f.day}</b><small>${f.wd}</small></span><span class="wh-kg">${(Math.round(num(w.kg)*10)/10).toFixed(1).replace('.',',')}</span><span class="wh-d ${!dn?'eq':good?'dn':'up'}">${d===null?'':!dn?'→ 0,0':(d<0?'▼ ':'▲ ')+nf(Math.abs(d),1)}</span><em>✎</em></button>`}).join(''):`<p class="muted" style="padding:16px">${L('Нет записей за этот период','No entries for this period','Sin registros en este periodo','此期间没有记录')}</p>`}</div></div>`;
+}
+function whStart(d){const w=d?(state.weights||[]).find(x=>x.d===d):null;whS.edit=w?{d:w.d,kg:num(w.kg),orig:w.d}:{d:todayKey(),kg:0,orig:null};whRender()}
+function whBack(){whS.edit=null;whRender()}
+function whDate(v){if(v&&v<=todayKey()){const k=document.getElementById('whKg');if(k&&k.value)whS.edit.kg=Number(String(k.value).replace(',','.'));whS.edit.d=v;whRender()}}
+function whSave(){
+ const k=document.getElementById('whKg'),kg=Math.round((Number(String(k.value).replace(',','.'))||0)*10)/10,ed=whS.edit;
+ if(!(kg>=20&&kg<=400)){toast(mgText('Введите вес','Enter weight','Introduce el peso','请输入体重'));return}
+ state.weights=(state.weights||[]).filter(w=>w.d!==ed.d&&w.d!==ed.orig);state.weights.push({d:ed.d,kg});state.weights.sort((a,b)=>a.d.localeCompare(b.d));
+ state.profile.weight=String(state.weights[state.weights.length-1].kg);save();whS.edit=null;renderHistory();whRender()}
+function whDelete(){const ed=whS.edit;state.weights=(state.weights||[]).filter(w=>w.d!==ed.orig);const l=state.weights[state.weights.length-1];if(l)state.profile.weight=String(l.kg);save();whS.edit=null;renderHistory();whRender()}
 
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
