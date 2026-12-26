@@ -611,6 +611,10 @@ body.as-open{overflow:hidden}
 
 /* 10.23 */
 .fe-meals{display:flex;gap:6px}.fe-meals button{flex:1;min-height:0;padding:11px 0;border-radius:14px;background:var(--card2);color:var(--text);font-size:14px;font-weight:600}.fe-meals button.on{background:var(--accent);color:#fff}
+
+/* 10.24 */
+.num-open .mg-dialog-panel{padding-bottom:360px}
+.lf input[readonly]{caret-color:transparent;cursor:pointer}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1752,7 +1756,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.23';
+const APP_VERSION='10.24';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -1854,7 +1858,7 @@ function feCollect(){const v=id=>document.getElementById(id).value;return{M:wind
 async function foodEditEntry(i){
  const x=foodDay().items[i];if(!x)return;
  const tv=x.t?mtlClock(x.t):'';window.__feM=x.meal;window.__fe={M:x.meal,T:tv,name:x.name,G:x.qty,K:x.values[0],P:x.values[1],F:x.values[2],C:x.values[3],Fi:x.values[4]};
- const v=x.values,f=(id,label,val)=>`<label class="lf"><span>${label}</span><input id="${id}" type="text" inputmode="decimal" value="${String(val??0).replace('.',',')}"></label>`;
+ const v=x.values,f=(id,label,val)=>`<label class="lf"><span>${label}</span><input id="${id}" type="text" inputmode="none" readonly data-step="1" onclick="myNumOpen(this)" value="${String(val??0).replace('.',',')}"></label>`;
  const ok=await dialog({title:mgText('Изменить запись','Edit entry','Editar entrada','编辑记录'),ok:mgText('Сохранить','Save','Guardar','保存'),cancel:cancelLabel(),html:`<div oninput="window.__fe=feCollect()"><label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="feName" type="text" value="${esc(x.name)}"></label>
  <div class="lf"><span>${mgText('Приём пищи','Meal','Comida','餐次')}</span><div class="fe-meals">${FOOD_MEALS.map(m=>`<button type="button" data-m="${m}" class="${m===x.meal?'on':''}" onclick="feMeal('${m}')">${esc(mealLabel(m))}</button>`).join('')}</div></div>
  <label class="lf"><span>${mgText('Время приёма','Meal time','Hora','用餐时间')}</span><input id="feT" type="time" value="${tv}"></label><div class="lgrid">${f('feG',mgText('Граммы','Grams','Gramos','克'),x.qty)}${f('feK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v[0])}${f('feP',mgText('Белки','Protein','Proteínas','蛋白质'),v[1])}${f('feF',mgText('Жиры','Fat','Grasas','脂肪'),v[2])}${f('feC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v[3])}${f('feFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v[4])}</div>
@@ -2436,7 +2440,7 @@ function labelForm(meal,v,raw){
  const st=$id('labelStatus');
  const got=[v.kcal,v.p,v.f,v.c].filter(x=>x!==null).length;
  if(st&&raw)st.textContent=got>=3?mgText('Проверь значения — на этикетке они должны быть на 100 г.','Check the values — they must be per 100 g.','Revisa los valores: deben ser por 100 g.','请核对数值，应为每100克。'):mgText('Нашлось не всё — заполни недостающее вручную.','Not everything was found — fill in the rest.','No se encontró todo; completa a mano.','未找全，请手动补充。');
- const f=(id,label,val,step='any')=>`<label class="lf"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step}" value="${val===null||val===undefined?'':val}"></label>`;
+ const f=(id,label,val,step='any')=>`<label class="lf"><span>${label}</span><input id="${id}" type="text" inputmode="none" readonly data-step="1" onclick="myNumOpen(this)" placeholder="0" value="${val===null||val===undefined?'':String(val).replace('.',',')}"></label>`;
  $id('labelForm').innerHTML=`<label class="lf"><span>${mgText('Название','Name','Nombre','名称')}</span><input id="lbName" type="text" value="${esc(v.name||'')}" placeholder="${mgText('например, Йогурт Эрмигурт','e.g. Greek yogurt','p. ej. Yogur','例如 酸奶')}"></label>
  <div class="lgrid">${f('lbK',mgText('ккал на 100 г','kcal / 100 g','kcal / 100 g','千卡/100克'),v.kcal)}${f('lbP',mgText('Белки','Protein','Proteínas','蛋白质'),v.p)}${f('lbF',mgText('Жиры','Fat','Grasas','脂肪'),v.f)}${f('lbC',mgText('Углеводы','Carbs','Carbohidratos','碳水'),v.c)}${f('lbFi',mgText('Клетчатка','Fiber','Fibra','纤维'),v.fi??0)}${f('lbG',mgText('Съел, г','Eaten, g','Comido, g','食用克数'),100)}</div>
  <div class="mg-dialog-actions"><button type="button" class="primary" id="labelSave">${mgText('Сохранить продукт и добавить','Save food and add','Guardar y añadir','保存并添加')}</button></div>`;
@@ -2500,7 +2504,16 @@ function myNumOpen(input){
  if(Date.now()<myNumSuppressClickUntil||myNumTarget)return;
  myNumTarget=input;const v=String(input.value||'').replace('.',',');myNumTyped=(Number(v.replace(',','.'))===0&&!v.includes(','))?'':v;myNumFresh=true;
  input.blur();mgNumSteps(input);document.getElementById('myNumPad').classList.add('open');myNumShow();
+ document.body.classList.add('num-open');setTimeout(()=>myNumReveal(input),60);
 }
+function myNumReveal(input){
+ if(!input||!input.isConnected)return;
+ const pan=document.getElementById('myNumPanel'),top=innerHeight-(pan?pan.offsetHeight:380)-14,r=input.getBoundingClientRect();
+ if(r.bottom<=top&&r.top>=0)return;
+ let p=input.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+2)break;p=p.parentElement}
+ if(p&&p!==document.body)p.scrollBy({top:r.bottom-top+8,behavior:'smooth'});
+}
+{const _mc=myNumClose;myNumClose=function(ok){document.body.classList.remove('num-open');return _mc(ok)}}
 function myNumKey(k){
  if(k==='del'){myNumTyped=myNumTyped.slice(0,-1);myNumFresh=false}
  else{
