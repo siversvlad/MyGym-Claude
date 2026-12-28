@@ -615,6 +615,20 @@ body.as-open{overflow:hidden}
 /* 10.24 */
 .num-open .mg-dialog-panel{padding-bottom:360px}
 .lf input[readonly]{caret-color:transparent;cursor:pointer}
+
+/* 10.25 */
+.pr-ov{position:fixed;inset:0;z-index:100003;background:rgba(10,12,20,.62);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .2s}.pr-ov.on{opacity:1}
+.pr-cf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.pr-cf u{position:absolute;top:-24px;border-radius:2px;text-decoration:none;animation:prfall linear forwards}
+@keyframes prfall{to{transform:translateY(110vh) rotate(calc(var(--r) + 540deg))}}
+.pr-card{position:relative;width:100%;max-width:380px;margin-top:70px;background:var(--card);color:var(--text);border-radius:30px;padding:0 20px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:scale(.8);transition:transform .4s cubic-bezier(.2,1.5,.4,1)}.pr-ov.on .pr-card{transform:none}
+.pr-tr{width:104px;height:104px;border-radius:50%;margin:-52px auto 8px;background:linear-gradient(145deg,#ffd45c,#ff9f1a);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(255,159,26,.55),0 0 0 8px var(--card);animation:prpulse 1.4s ease-in-out infinite}
+@keyframes prpulse{50%{transform:scale(1.07)}}
+.pr-tag{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+.pr-card h1{font-size:28px;margin:4px 0 2px}.pr-ex{font-size:16px;color:var(--muted)}
+.pr-big{margin:14px 0 8px;font-size:46px;font-weight:900;line-height:1}.pr-big small{font-size:20px;font-weight:700;color:var(--muted)}
+.pr-pill{display:inline-block;background:var(--ok-soft);color:var(--ok);font-weight:800;border-radius:999px;padding:6px 13px;font-size:15px}
+.pr-old{margin-top:8px;font-size:14px;color:var(--muted)}.pr-msg{margin:16px 4px 4px;font-size:16px;line-height:1.35}
+.pr-ok{width:100%;margin-top:16px;font-size:18px;font-weight:800;border-radius:18px;padding:15px}
 /* Скандинавия: тёплый белый, графит, один сдержанный бронзовый акцент */
 :root[data-style=nordic]{--bg:#e7e8e9;--card:#f5f5f4;--card2:#dedfe1;--text:#25282b;--muted:#7b8085;--line:#d0d2d4;--accent:#3a3f44;--accent-soft:#e2e3e4;--ok:#6b4a39;--ok-soft:#ebe4de;--warn:#c4a07a;--bad:#a35f52;--p:#2f3236;--f:#2f3236;--c:#2f3236;--fi:#2f3236;--water:#9aa1a8;--bar:rgba(245,245,244,.9);--shadow:none;
  font-family:ui-sans-serif,-apple-system,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.01em}
@@ -1246,6 +1260,7 @@ function update(i,j,key,val){
   if(!state.startedAt)startWorkout();
   if(e.kind==='strength')startRest(e.rest||0);
   navigator.vibrate?.(25);
+  prCheck(e,e.sets[j]);
  }
  save();renderStats();
 }
@@ -1756,7 +1771,7 @@ function saveProfile(){
 
 
 /* ---------- 10.1: профиль ---------- */
-const APP_VERSION='10.24';
+const APP_VERSION='10.26';
 let profileOpen=false,profileInit=false;
 function profileToggle(){profileOpen=!profileOpen;renderProfileHero()}
 function renderProfileHero(){
@@ -2681,6 +2696,88 @@ function whSave(){
  state.weights=(state.weights||[]).filter(w=>w.d!==ed.d&&w.d!==ed.orig);state.weights.push({d:ed.d,kg});state.weights.sort((a,b)=>a.d.localeCompare(b.d));
  state.profile.weight=String(state.weights[state.weights.length-1].kg);save();whS.edit=null;renderHistory();whRender()}
 function whDelete(){const ed=whS.edit;state.weights=(state.weights||[]).filter(w=>w.d!==ed.orig);const l=state.weights[state.weights.length-1];if(l)state.profile.weight=String(l.kg);save();whS.edit=null;renderHistory();whRender()}
+
+
+/* ---------- 10.25: новый рекорд сразу после подхода ---------- */
+let prShown={};
+const prFmt=n=>String(Math.round(n*10)/10).replace('.',',');
+function prSoundOn(){return state.profile.prSound!==false}
+function prBest(name){
+ let kg=0,reps=0,rm=0,kgDate=0,has=false;
+ for(const h of state.history){for(const e of h.ex||[]){
+  if(e.name!==name||!isStrength(e))continue;
+  for(const s of doneSets(e)){
+   const k=num(s.kg),r=num(s.reps);if(!(k>0&&r>0))continue;has=true;
+   if(k>kg||k===kg&&r>reps){kg=k;reps=r;kgDate=new Date(h.date).getTime()}
+   rm=Math.max(rm,oneRm(s));
+  }}}
+ return has?{kg,reps,rm,kgDate}:null;
+}
+function prCheck(e,s){
+ try{
+  if(!e||!isStrength(e))return;
+  const k=num(s.kg),r=num(s.reps);if(!(k>0&&r>0))return;
+  let b=prBest(e.name);if(!b)return;
+  const last=prShown[e.name];
+  if(last&&last.at===state.startedAt)b={kg:last.k,reps:last.r,rm:last.rm,kgDate:0,today:true};
+  if(!(k>b.kg||oneRm(s)>b.rm+.01))return;
+  prShown[e.name]={at:state.startedAt,k,r,rm:oneRm(s)};
+  setTimeout(()=>prShow(e.name,k,r,b),150);
+ }catch(x){}
+}
+function prTone(f,t,dur,vol){
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+.05);
+}
+function prSound(){
+ if(!prSoundOn())return;
+ try{
+  if(!enableSound())return;
+  const t=audioCtx.currentTime+.02;
+  [[523.25,0],[659.25,.14],[783.99,.28]].forEach(([f,d])=>prTone(f,t+d,.24,.16));
+  [523.25,659.25,783.99,1046.5].forEach(f=>prTone(f,t+.46,1,.1));
+ }catch(e){}
+}
+function prShow(name,k,r,b){
+ prClose();
+ const loc=({ru:'ru-RU',en:'en-US',es:'es-ES',zh:'zh-CN'})[typeof mygymLang==='undefined'?'ru':mygymLang]||'ru-RU';
+ const when=b.today?mgText('сегодня','today','hoy','今天'):(b.kgDate?new Date(b.kgDate).toLocaleDateString(loc,{day:'numeric',month:'long'}):'');
+ const kgU=mgText('кг','kg','kg','公斤');
+ let pill;
+ if(k>b.kg)pill=mgText(`+${prFmt(k-b.kg)} кг к прошлому рекорду`,`+${prFmt(k-b.kg)} kg over your previous best`,`+${prFmt(k-b.kg)} kg sobre tu récord anterior`,`比之前纪录多 ${prFmt(k-b.kg)} 公斤`);
+ else if(k===b.kg)pill=mgText(`+${r-b.reps} повт. при том же весе`,`+${r-b.reps} more reps at the same weight`,`+${r-b.reps} repeticiones con el mismo peso`,`同样重量多做 ${r-b.reps} 次`);
+ else{const d=prFmt(oneRm({kg:k,reps:r})-b.rm);pill=mgText(`Расчётный максимум вырос на ${d} кг`,`Estimated max up by ${d} kg`,`Máximo estimado +${d} kg`,`估算最大重量增加 ${d} 公斤`)}
+ const msgs=[
+  mgText('Вы стали сильнее. Отличная работа — продолжайте в том же духе!','You got stronger. Great work — keep going!','Te has hecho más fuerte. ¡Gran trabajo, sigue así!','你变强了。干得漂亮，继续保持！'),
+  mgText('Вот это результат! Прогресс — это именно так и выглядит.','What a result! This is exactly what progress looks like.','¡Qué resultado! Así se ve el progreso.','太棒了！这就是进步的样子。'),
+  mgText('Новая вершина покорена. Так и дальше, чемпион!','A new peak conquered. Keep it up, champ!','Nueva cima conquistada. ¡Sigue así, campeón!','登上新高峰！继续加油，冠军！')];
+ const cols=['#e4152a','#ffb020','#1f9d55','#3b82f6','#a855f7'];
+ const conf=Array.from({length:52},(_,i)=>{const w=6+Math.random()*5;return `<u style="left:${Math.random()*100}%;background:${cols[i%5]};width:${w}px;height:${w*1.5}px;animation-delay:${Math.random()*.6}s;animation-duration:${2.4+Math.random()*1.8}s;--r:${Math.floor(Math.random()*360)}deg"></u>`}).join('');
+ const el=document.createElement('div');el.id='prOv';el.className='pr-ov';
+ el.innerHTML=`<div class="pr-cf">${conf}</div><div class="pr-card"><div class="pr-tr"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></div><div class="pr-tag">${mgText('НОВЫЙ РЕКОРД','NEW RECORD','NUEVO RÉCORD','新纪录')}</div><h1>${mgText('Так держать!','Keep it up!','¡Sigue así!','继续加油！')} 🎉</h1><div class="pr-ex"></div><div class="pr-big">${prFmt(k)} <small>${kgU}</small> × ${r}</div><span class="pr-pill">▲ ${pill}</span><div class="pr-old">${mgText('Было','Before','Antes','之前')}: ${prFmt(b.kg)} ${kgU} × ${b.reps}${when?' · '+when:''}</div><div class="pr-msg">${msgs[Math.floor(Math.random()*msgs.length)]}</div><button class="primary pr-ok" onclick="prClose()">${mgText('Круто!','Awesome!','¡Genial!','太棒了！')}</button></div>`;
+ el.querySelector('.pr-ex').textContent=name;
+ el.onclick=ev=>{if(ev.target===el)prClose()};
+ document.body.appendChild(el);
+ requestAnimationFrame(()=>el.classList.add('on'));
+ prSound();navigator.vibrate?.([40,50,40,50,120]);
+}
+function prClose(){const el=document.getElementById('prOv');if(el)el.remove()}
+function prSoundSync(){
+ const b=document.getElementById('prSoundToggle');if(!b)return;
+ b.setAttribute('aria-checked',String(prSoundOn()));
+ const l=b.querySelector('.rest-sound-label');if(l)l.textContent=mgText('Звук рекордов','Record sound','Sonido de récords','纪录音效');
+}
+function togglePrSound(){state.profile.prSound=!prSoundOn();save();prSoundSync();if(prSoundOn())prSound()}
+function prInit(){
+ const a=document.getElementById('backgroundAudioToggle')?.parentElement;
+ if(!a||document.getElementById('prSoundToggle'))return;
+ a.insertAdjacentHTML('beforeend','<button type="button" id="prSoundToggle" class="rest-sound-switch" role="switch" aria-checked="true" onclick="togglePrSound()"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span class="rest-sound-label"></span></button>');
+ prSoundSync();
+}
+if(typeof mygymSetLanguage==='function'){const _sl=mygymSetLanguage;mygymSetLanguage=function(l){const r=_sl.apply(this,arguments);try{prSoundSync()}catch(e){}return r}}
+setTimeout(prInit,0);
 
 let myNumTarget=null,myNumTyped='';
 let myNumTouchStart=null, myNumSuppressClickUntil=0;
